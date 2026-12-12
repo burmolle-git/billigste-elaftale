@@ -34,7 +34,7 @@ Workflowet **Opdater elaftaler og priser** (`.github/workflows/opdater.yml`) kø
 | `data/salg/<netselskab>/<år-måned>.json` | salgspris for solcellestrøm |
 | `data/meta.json` | hvornår og hvad der blev hentet, og eventuelle fejl |
 
-Hvilke netselskaber der hentes, står i `config.json`. Med `"alle"` hentes alle. Uden API-nøgle tillader Strømligning kun få kald ad gangen, så hver kørsel henter en lille portion: først netselskaberne under `"prioritet"`, så de ældste data, så nye måneder. Mangler en måned, prøver siden at hente den direkte fra Strømligning.
+Hvilke netselskaber der hentes, står i `config.json`. Med `"alle"` hentes alle. Med API-nøglen (hemmeligheden `STROMLIGNING_API_KEY`) må hver kørsel hente op til 250 måneder. Kørslen henter: først netselskaberne under `"prioritet"`, så de ældste data, så nye måneder. Mangler en måned, prøver siden at hente den direkte fra Strømligning.
 
 En gratis API-nøgle fra Strømligning kan lægges som hemmelighed med navnet `STROMLIGNING_API_KEY` (Settings, Secrets and variables, Actions). Den er frivillig.
 
