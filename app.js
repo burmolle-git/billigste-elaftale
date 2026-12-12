@@ -1,7 +1,7 @@
 // Billigste elaftale: guiden i fem trin. Alt regnes i browseren.
-import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=12';
-import * as stat from './statistik.js?v=12';
-import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=12';
+import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=13';
+import * as stat from './statistik.js?v=13';
+import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=13';
 
 const PDFJS = new URL('./vendor/pdfjs/pdf.min.mjs', import.meta.url).href; // pdf.js 4.10.38, Apache 2.0
 const PDFJS_WORKER = new URL('./vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
@@ -203,7 +203,11 @@ function gaaTil(n, fraKnap = false) {
   $('#trintaeller').textContent = `Trin ${n} af 5`;
   if (n === 4) kontrol();
   if (n === 5) beregn();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Rul op til trinrækken, så det nye trin står øverst. Ved første visning bliver siden stående øverst.
+  const raekke = $('#trinliste');
+  const top = n === 1 || !raekke ? 0 : Math.max(0, raekke.getBoundingClientRect().top + window.scrollY - 8);
+  if (S.harVist) window.scrollTo({ top, behavior: 'smooth' });
+  S.harVist = true;
 }
 
 function harForbrug() {
@@ -374,8 +378,16 @@ async function hentPriser(netId, maaneder, slags) {
     const noegle = netId + '/' + mk;
     if (!cache.has(noegle)) {
       let rows = null;
-      try { rows = (await hentJson(`data/${slags}/${netId}/${mk}.json`)).rows; }
-      catch { rows = await hentLive(netId, mk, slags).catch(() => null); }
+      let fil = null;
+      try { fil = await hentJson(`data/${slags}/${netId}/${mk}.json`); } catch { fil = null; }
+      rows = fil?.rows || null;
+      // En ufærdig fil, der er mere end et døgn gammel, bliver ikke opdateret af siden selv.
+      // Så henter brugerens browser måneden hos Strømligning og bruger filen, hvis det ikke lykkes.
+      const gammel = fil && !fil.komplet && (Date.now() - Date.parse(fil.hentet || 0)) > 86400e3;
+      if (!rows || gammel) {
+        const live = await hentLive(netId, mk, slags).catch(() => null);
+        if (live && live.length >= (rows?.length || 1)) rows = live;
+      }
       cache.set(noegle, rows);
     }
     const rows = cache.get(noegle);
@@ -642,7 +654,8 @@ async function beregn() {
   const fraT = g.forbrug[0].t, tilT = g.forbrug.at(-1).t + 3600;
   const { kort: prisHistorik, mangler } = await hentPriser(net, maanederMellem(fraT, tilT), 'priser');
   if (!prisHistorik.size) {
-    $('#resultat').innerHTML = `<p class="fejl">Der er endnu ingen timepriser for ${esc(netselskab()?.name)}. Bed Lars om at tilføje netselskabet, så hentes de i nat.</p>`;
+    $('#resultat').innerHTML = `<p class="fejl">Jeg kunne ikke hente timepriser for ${esc(netselskab()?.name)} lige nu. Strømligning tillader kun et vist antal opslag pr. kvarter, så prøv igen om 15 minutter. Bliver det ved, så <button class="tekstknap" data-meld-fejl>meld en fejl</button>.</p>`;
+    $$('#resultat [data-meld-fejl]').forEach(b => b.addEventListener('click', aabnFejl));
     return;
   }
   const valg = valgene();

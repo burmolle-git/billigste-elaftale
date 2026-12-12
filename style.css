@@ -282,3 +282,6 @@ ol.tjekliste li { margin: 6px 0; }
 .fejl-dialog .felt { max-width: none; }
 .fejl-dialog textarea, .fejl-dialog input, .fejl-dialog select { font: inherit; }
 footer .tekstknap { font-size: inherit; }
+
+/* Tekstknapper midt i en sætning skal se ud som et link */
+p .tekstknap[data-meld-fejl] { padding: 0; }
