@@ -168,22 +168,24 @@ def main():
     lev = hent_katalog()
     alle = [s["id"] for s in lev if "udgået" not in s["name"].lower()]
     net_liste = alle if CFG.get("netselskaber") == "alle" else CFG.get("netselskaber", [])
-    # Netselskaber, der allerede har data, kommer først, så de holdes ajour hver nat,
-    # før loftet over kald bruges på at hente historik til nye.
-    net_liste = sorted(net_liste, key=lambda n: not os.path.isdir(os.path.join(DATA, "priser", n)))
     salg_liste = CFG.get("salg_netselskaber", [])
+    prioritet = CFG.get("prioritet", [])
     opgaver = []
-    for aar, md in maaneder_tilbage(CFG.get("maaneder_tilbage", 13)):
-        for net in net_liste:
-            opgaver.append((net, aar, md, "priser"))
-        for net in salg_liste:
-            opgaver.append((net, aar, md, "salg"))
+    for nr, (aar, md) in enumerate(maaneder_tilbage(CFG.get("maaneder_tilbage", 13))):
+        for slags, liste in (("priser", net_liste), ("salg", salg_liste)):
+            for net in liste:
+                sti = f"{slags}/{net}/{aar}-{md:02d}.json"
+                gammel = laes(sti)
+                if gammel and gammel.get("komplet"):
+                    continue
+                # Rækkefølge: prioriterede netselskaber først, så filer, der skal opdateres
+                # (ældst hentede først), så nye filer med de nyeste måneder først.
+                noegle = (0 if net in prioritet else 1, 0 if gammel else 1,
+                          gammel.get("hentet", "") if gammel else "", nr)
+                opgaver.append((noegle, sti, net, aar, md, slags, gammel))
+    opgaver.sort(key=lambda x: x[0])
     hentet = 0
-    for net, aar, md, slags in opgaver:
-        sti = f"{slags}/{net}/{aar}-{md:02d}.json"
-        gammel = laes(sti)
-        if gammel and gammel.get("komplet"):
-            continue
+    for _, sti, net, aar, md, slags, gammel in opgaver:
         try:
             data = hent_maaned(net, aar, md, slags)
         except RuntimeError:
@@ -193,17 +195,19 @@ def main():
             fejl.append(f"{sti}: {e}")
             print("FEJL", sti, e, file=sys.stderr)
             if isinstance(e, urllib.error.HTTPError) and e.code == 429:
+                print("Strømligning beder os vente. Resten hentes i næste kørsel.")
                 break
             continue
         if data["rows"] or not gammel:
             skriv(sti, data)
             hentet += 1
+    mangler = len(opgaver) - hentet
     skriv("meta.json", {"opdateret": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                         "netselskaber": net_liste, "salg_netselskaber": salg_liste,
-                        "maaneder_hentet": hentet, "kald": kald, "fejl": fejl[:20],
+                        "maaneder_hentet": hentet, "mangler": mangler, "kald": kald, "fejl": fejl[:20],
                         "kilde": "Strømligning (stromligning.dk), CC BY-NC 4.0"})
     print(f"Færdig: {hentet} måneder hentet med {kald} kald, {len(fejl)} fejl.")
-    return 1 if fejl and not hentet else 0
+    return 0
 
 
 if __name__ == "__main__":
