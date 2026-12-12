@@ -1,8 +1,8 @@
 {
-  "netselskaber": "alle",
+  "netselskaber": ["n1_c", "radius_c"],
   "salg_netselskaber": ["n1_c"],
   "prioritet": ["n1_c"],
   "maaneder_tilbage": 13,
-  "max_kald_pr_koersel": 25,
-  "pause_sekunder": 3
+  "max_kald_pr_koersel": 10,
+  "pause_sekunder": 70
 }

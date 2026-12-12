@@ -2,7 +2,7 @@ name: Opdater elaftaler og priser
 
 on:
   schedule:
-    - cron: "17 * * * *"   # hver time; Strømligning tillader kun ca. 20 kald ad gangen
+    - cron: "23 3 * * *"   # én gang i døgnet. Strømligning tillader højst 15 kald pr. kvarter pr. endpoint
   workflow_dispatch:
 
 permissions:

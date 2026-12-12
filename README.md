@@ -30,7 +30,7 @@ Spotpriserne kommer fra Energinets Energi Data Service (datasættet DayAheadPric
 
 Elaftaler, tillæg, gebyrer og timepriser kommer fra [Strømligning](https://stromligning.dk) og bruges efter deres licens, CC BY-NC 4.0: kun ikke-kommercielt og med kildeangivelse.
 
-Workflowet **Opdater elaftaler og priser** (`.github/workflows/opdater.yml`) kører hver time og gemmer data i `data/`:
+Workflowet **Opdater elaftaler og priser** (`.github/workflows/opdater.yml`) kører én gang i døgnet og gemmer data i `data/`. Den laver højst 10 kald til Strømligning med 70 sekunders pause, fordi Strømligning tillader højst 15 kald pr. kvarter pr. endpoint, og kun for netselskaberne i `config.json`. Andre netselskaber henter brugerens egen browser direkte:
 
 | Fil | Indhold |
 |---|---|
