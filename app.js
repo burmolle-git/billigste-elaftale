@@ -48,7 +48,7 @@ async function start() {
   if (gem('netabo')) $('#netabo').value = gem('netabo');
   visStatus();
   opdaterNuvaerende();
-  for (const id of ['#net', '#betaling', '#netabo', '#fastpris', '#binding', '#fraraadede', '#aarsforbrug', '#nuvaerende'])
+  for (const id of ['#net', '#betaling', '#netabo', '#fastpris', '#binding', '#intro', '#fraraadede', '#aarsforbrug', '#nuvaerende'])
     $(id).addEventListener('change', () => { gemValg(); if (id === '#net') opdaterNuvaerende(); });
   $('#filer').addEventListener('change', e => laesFiler([...e.target.files]));
   const zone = $('#slip');
@@ -273,7 +273,8 @@ async function beregn() {
   }
   const valg = {
     betaling: $('#betaling').value, netabonnement: tal($('#netabo').value) || 0,
-    fastpris: $('#fastpris').checked, binding: $('#binding').checked, fraraadede: $('#fraraadede').checked
+    fastpris: $('#fastpris').checked, binding: $('#binding').checked, fraraadede: $('#fraraadede').checked,
+    intro: $('#intro').checked, omraade: omraade()
   };
   const res = sammenlign(firmaer(), g.forbrug, priser, valg);
   let salg = null;

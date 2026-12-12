@@ -78,10 +78,12 @@ function erSpotLinje(p) { return /^spotpris$/i.test((p.name || '').trim()); }
 // Strømlignings consumptionSurcharge er gennemsnittet over døgnet af alle tillæg,
 // også dem, Strømligning selv har fundet (fx "Skjult tillæg"). Formen over døgnet
 // tages fra prislinjerne med fromHour/toHour, og niveauet fra consumptionSurcharge.
-export function tillaegProfil(produkt, nu = Date.now() / 1000) {
+export function tillaegProfil(produkt, nu = Date.now() / 1000, omraade = null) {
   const form = new Array(24).fill(0);
+  let regional = false;
   for (const p of produkt.prices || []) {
     if (erSpotLinje(p) || p.amount == null) continue;
+    if (p.region) { regional = true; if (omraade && p.region !== omraade) continue; }
     if (p.toDate && Date.parse(p.toDate) / 1000 < nu) continue;
     if (p.fromDate && Date.parse(p.fromDate) / 1000 > nu) continue;
     const fra = Number.isInteger(p.fromHour) ? p.fromHour : 0;
@@ -92,7 +94,9 @@ export function tillaegProfil(produkt, nu = Date.now() / 1000) {
     }
   }
   const snit = form.reduce((a, b) => a + b, 0) / 24;
-  const niveau = typeof produkt.consumptionSurcharge === 'number' ? produkt.consumptionSurcharge : snit;
+  // Har produktet forskellige tillæg i Vest- og Østdanmark, gælder Strømlignings
+  // fælles gennemsnit ikke, og så bruges områdets egne linjer.
+  const niveau = (typeof produkt.consumptionSurcharge === 'number' && !(regional && omraade)) ? produkt.consumptionSurcharge : snit;
   return form.map(v => v - snit + niveau);
 }
 
@@ -132,6 +136,7 @@ export function produktStatus(firma, produkt, aarsforbrug, valg = {}) {
   if (produkt.minConsumption && aarsforbrug < produkt.minConsumption) return `Kræver mindst ${produkt.minConsumption} kWh om året`;
   if (produkt.maxConsumption && aarsforbrug > produkt.maxConsumption) return `Højst ${produkt.maxConsumption} kWh om året`;
   if (!valg.binding && produkt.bindingPeriod) return 'Binding (slået fra i filteret)';
+  if (!valg.intro && produkt.introductoryOffer) return 'Introtilbud (slået fra i filteret)';
   if (!valg.fraraadede && firma.avoid) return 'Strømligning fraråder selskabet';
   return null;
 }
@@ -141,7 +146,7 @@ export function produktStatus(firma, produkt, aarsforbrug, valg = {}) {
 // forbrug: [{t, kwh}] i hele timer. priser: Map t -> {spot, net, afgift} (kr/kWh ekskl. moms).
 // Returnerer omkostningen for perioden og pr. måned.
 export function beregnProdukt(firma, produkt, forbrug, priser, valg = {}) {
-  const profil = tillaegProfil(produkt);
+  const profil = tillaegProfil(produkt, Date.now() / 1000, valg.omraade || null);
   const minSpot = spotMinimum(produkt);
   const fast = produkt.productType === 'fixed' && typeof produkt.fixedPrice === 'number';
   let el = 0, tillaeg = 0, net = 0, afgift = 0, kwh = 0, timerMedPris = 0, timerIalt = 0;
