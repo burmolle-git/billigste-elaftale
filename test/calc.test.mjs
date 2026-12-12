@@ -1,7 +1,7 @@
 // Kør med: node test/calc.test.mjs
 // Produkterne er Strømlignings egne data for Gasel og Modstrøm (hentet 12-12-2026).
 import assert from 'node:assert/strict';
-import { produktStatus, tillaegProfil, beregnProdukt, sammenlign, fraLokal, lokal, timerIMaaned, syntetiskForbrug, tilTimer, tilNutidspriser } from '../calc.js';
+import { produktStatus, tillaegProfil, beregnProdukt, sammenlign, fraLokal, lokal, timerIMaaned, syntetiskForbrug, tilTimer, tilNutidspriser, tilfoejEkstra } from '../calc.js';
 import { tal, tidspunkt, laesMaaledata, csvTilRaekker, omraadeFraPostnr } from '../parse.js';
 
 const spotel = { id: 'modstroem_spotel', name: 'SpotEL', productType: 'variable', consumptionSurcharge: 0.34115, subscriptionMonthly: 15.2, feesMonthly: 0,
@@ -131,4 +131,17 @@ t('Eloverblik 2026: E17 forbrug, E18 produktion, D06/D07 tekniske', () => {
   assert.equal(nu.get(jun26).net, 0.40);
   ok++; console.log('ok nutidspriser');
 }
+t('ekstra forbrug til ny elbil og varmepumpe', () => {
+  const fra = fraLokal(2025, 12, 12), til = fraLokal(2026, 12, 12);
+  const f = syntetiskForbrug(fra, til, 4000), sum = a => a.reduce((x, r) => x + r.kwh, 0);
+  assert.ok(Math.abs(sum(tilfoejEkstra(f, 3000, 'elbil')) - sum(f) - 3000) < 5);
+  const halv = tilfoejEkstra(f, 3000, 'elbil', fraLokal(2026, 6, 12));
+  assert.ok(Math.abs(sum(halv) - sum(f) - 1500) < 30);
+  const v = tilfoejEkstra(f, 3000, 'varme');
+  const jan = v.filter(r => lokal(r.t).m === 1).reduce((x, r) => x + r.kwh, 0) - f.filter(r => lokal(r.t).m === 1).reduce((x, r) => x + r.kwh, 0);
+  const jul = v.filter(r => lokal(r.t).m === 7).reduce((x, r) => x + r.kwh, 0) - f.filter(r => lokal(r.t).m === 7).reduce((x, r) => x + r.kwh, 0);
+  assert.ok(jan > 5 * jul);
+  const nat = tilfoejEkstra(f, 3000, 'elbil');
+  assert.equal(nat.find(r => lokal(r.t).h === 12).kwh, f.find(r => lokal(r.t).h === 12).kwh);
+});
 console.log(`\n${ok} test bestået`);

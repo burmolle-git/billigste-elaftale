@@ -1,7 +1,7 @@
 // Billigste elaftale: guiden i fem trin. Alt regnes i browseren.
-import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser } from './calc.js?v=10';
-import * as stat from './statistik.js?v=10';
-import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=10';
+import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=11';
+import * as stat from './statistik.js?v=11';
+import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=11';
 
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
 const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
@@ -79,6 +79,14 @@ async function start() {
   for (const id of ['h_elbil', 'h_sol', 'h_batteri', 'h_varme'])
     $('#' + id).addEventListener('change', () => { gem(id, $('#' + id).checked ? '1' : '0'); visHjem(); });
   $$('input[name=elbil]').forEach(r => r.addEventListener('change', () => { gem('elbil', r.value); visHjem(); }));
+  for (const id of ['n_elbil', 'n_sol', 'n_batteri', 'n_varme']) {
+    if (gem(id) === '1') $('#' + id).checked = true;
+    $('#' + id).addEventListener('change', () => { gem(id, $('#' + id).checked ? '1' : '0'); visHjem(); });
+  }
+  for (const id of ['ny_km', 'ny_lader', 'ny_elbil_dato', 'ny_varme_kwh', 'ny_varme_dato']) {
+    if (gem(id)) $('#' + id).value = gem(id);
+    $('#' + id).addEventListener('change', () => { gem(id, $('#' + id).value); visHjem(); });
+  }
   $('#betaling').addEventListener('change', () => gem('betaling', $('#betaling').value));
   visHjem();
 
@@ -158,7 +166,8 @@ function gaaTil(n, fraKnap = false) {
   if (S.trinStart && n !== S.trin) {
     stat.haendelse('tid-paa-trin', { trin: S.trin, sekunder: Math.round((Date.now() - S.trinStart) / 1000) });
     if (S.trin === 1) stat.haendelse('omraade', { omraade: omraade(), net: $('#net').value });
-    if (S.trin === 2) stat.haendelse('hjem', { elbil: $('#h_elbil').checked, sol: $('#h_sol').checked, batteri: $('#h_batteri').checked, elvarme: $('#h_varme').checked });
+    if (S.trin === 2) stat.haendelse('hjem', { elbil: $('#h_elbil').checked, sol: $('#h_sol').checked, batteri: $('#h_batteri').checked, elvarme: $('#h_varme').checked,
+      nyt: ['elbil', 'sol', 'batteri', 'varme'].filter(x => $('#h_' + x).checked && $('#n_' + x).checked).join(',') || 'intet' });
   }
   if (n !== S.trin || !S.trinStart) { stat.sidevisning('/trin-' + n, `Trin ${n}: ${TRIN_NAVN[n]}`); S.trinStart = Date.now(); }
   S.trin = n;
@@ -235,6 +244,13 @@ function visHjem() {
   const elbil = $('#h_elbil').checked, sol = $('#h_sol').checked, bat = $('#h_batteri').checked, varme = $('#h_varme').checked;
   $$('[data-vis="h_elbil"]').forEach(d => { d.hidden = !elbil; });
   $$('.kun-sol').forEach(d => { d.hidden = !sol; });
+  $('#nytBoks').hidden = !(elbil || sol || bat || varme);
+  $$('[data-ny]').forEach(l => { l.hidden = !$('#' + l.dataset.ny).checked; });
+  $$('[data-vis-ny]').forEach(d => { d.hidden = !d.dataset.visNy.split(' ').some(id => $('#' + id).checked && $('#h_' + id.slice(2)).checked); });
+  const km = tal($('#ny_km').value);
+  $('#ny_km_tekst').textContent = km > 0
+    ? `Det svarer til cirka ${Math.round(km * 0.2).toLocaleString('da-DK')} kWh om året, som jeg lægger oven i dit forbrug.`
+    : 'En elbil bruger cirka 0,2 kWh pr. km, når man regner lidt ladetab med.';
   const betal = $('input[name=elbil]:checked')?.value;
   const t = [];
   if (elbil && betal === 'regning') t.push('Elbilen bruger meget strøm, og ofte om aftenen eller natten. Derfor er det vigtigt at regne time for time: en aftale med lavt tillæg om natten kan spare mange penge.');
@@ -404,6 +420,38 @@ function forbrugsgrundlag() {
   return null;
 }
 
+function nytTekst(n) {
+  if (!n) return '';
+  const dele = [];
+  const MDR_LANG = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december'];
+  const fra = x => x.fra ? ` for tiden før 1. ${MDR_LANG[lokal(x.fra).m - 1]} ${lokal(x.fra).y}, hvor den ikke var med i dit forbrug` : ' for hele året';
+  if (n.elbil?.kwh > 0) dele.push(`Jeg har lagt ${kwhTekst(n.elbil.kwh)} om året til elbilen${fra(n.elbil)}, med opladning ${n.elbil.lader === 'aften' ? 'om aftenen' : 'om natten'}.`);
+  else if (n.elbil) dele.push('Du har sat kryds ved ny elbil, men ikke skrevet, hvor langt du kører. Så er bilen ikke med i beregningen.');
+  if (n.varme?.kwh > 0) dele.push(`Jeg har lagt ${kwhTekst(n.varme.kwh)} om året til varmepumpen eller elvarmen${fra(n.varme)}, mest om vinteren.`);
+  else if (n.varme) dele.push('Du har sat kryds ved ny varmepumpe eller elvarme, men ikke skrevet, hvor meget den bruger. Så er den ikke med i beregningen.');
+  if (n.sol || n.batteri) dele.push(`Nye ${n.sol && n.batteri ? 'solceller og batteri' : n.sol ? 'solceller' : 'batteri'} er ikke regnet med. Beløbene er derfor for høje, men listen over de billigste kan stadig bruges.`);
+  return dele.length ? `<p class="advarsel-boks"><b>Nyt i hjemmet.</b> ${dele.map(esc).join(' ')}</p>` : '';
+}
+
+// Nyt i hjemmet, som ikke er med i sidste års tal
+function nyt() {
+  const maaned = v => { if (!v) return null; const [y, m] = v.split('-').map(Number); return fraLokal(y, m, 1); };
+  const er = id => $('#h_' + id).checked && $('#n_' + id).checked;
+  return {
+    elbil: er('elbil') ? { kwh: tal($('#ny_km').value) * 0.2, fra: maaned($('#ny_elbil_dato').value), lader: $('#ny_lader').value } : null,
+    varme: er('varme') ? { kwh: tal($('#ny_varme_kwh').value), fra: maaned($('#ny_varme_dato').value) } : null,
+    sol: er('sol'), batteri: er('batteri')
+  };
+}
+
+function medNyt(forbrug) {
+  const n = nyt();
+  let f = forbrug;
+  if (n.elbil?.kwh > 0) f = tilfoejEkstra(f, n.elbil.kwh, 'elbil', n.elbil.fra, n.elbil.lader);
+  if (n.varme?.kwh > 0) f = tilfoejEkstra(f, n.varme.kwh, 'varme', n.varme.fra);
+  return { forbrug: f, n };
+}
+
 function gyldigeFakturaer() {
   return S.fakturaer.filter(f => !f.fejl && f.fra && f.til).map(f => {
     const [y1, m1, d1] = f.fra.split('-').map(Number); const [y2, m2, d2] = f.til.split('-').map(Number);
@@ -549,7 +597,7 @@ function maanedsGraf(maaneder) {
 // ---------- Trin 5: resultat ----------
 
 async function beregn() {
-  const g = forbrugsgrundlag();
+  let g = forbrugsgrundlag();
   if (!g || !g.forbrug.length) {
     $('#resultat').innerHTML = '<p class="fejl">Jeg mangler dit forbrug. Gå tilbage til trin 3 og hent dine data fra Eloverblik, eller skriv dit årsforbrug.</p>';
     return;
@@ -564,6 +612,8 @@ async function beregn() {
   }
   const valg = valgene();
   const priser = tilNutidspriser(prisHistorik);
+  const { forbrug: medNye, n } = medNyt(g.forbrug);
+  g = { ...g, original: g.forbrug, forbrug: medNye, nyt: n };
   const res = sammenlign(firmaer(), g.forbrug, priser, valg);
   let salg = null;
   if (g.produktion.length) {
@@ -597,9 +647,10 @@ function visResultat(res, g, valg, priser, mangler, salg, prisHistorik = priser)
       : nuRes ? `Din aftale hos ${esc(nu.f.name)} (${esc(nu.p.name)}) koster cirka ${kr(omregnTilAar(nuRes.ialt, timer))} om året.`
       : `Vælg din nuværende aftale i trin 4, så viser jeg, hvor meget du kan spare.`}</p>
     <p>${kwhTekst(res.aarsforbrug)} om året. Prisen er med strøm, tillæg, transport, afgift, abonnementer og moms.</p>
-    <p class="lille">${g.kilde === 'timedata' ? 'Regnet time for time på dit eget forbrug' : 'Skøn: regnet uden timedata, så jeg har gættet på, hvornår du bruger strømmen'},
+    <p class="lille">${g.kilde === 'timedata' ? 'Regnet time for time på dit forbrug det seneste år, som bud på det næste' : 'Skøn: regnet uden timedata, så jeg har gættet på, hvornår du bruger strømmen'},
       fra ${esc(dato(g.forbrug[0].t))} til ${esc(dato(g.forbrug.at(-1).t))}, med elselskabernes priser, nettariffer og elafgift, som de er i dag.
-      Elafgiften er nede på 1 øre pr. kWh i 2026 og 2027 og stiger igen fra 2028. Det rammer alle elselskaber ens og ændrer ikke, hvem der er billigst.
+      Elafgiften er nede på 1 øre pr. kWh i 2026 og 2027 og stiger igen fra 2028. Det rammer alle elselskaber ens og ændrer ikke, hvem der er billigst.</p>
+      ${nytTekst(g.nyt)}<p class="lille">
       ${timer < 300 * 24 ? `Perioden er kun ${Math.round(timer / 24)} dage og er regnet om til et år, så beløbene er usikre. Rækkefølgen er mere sikker.` : ''}
       ${mangler.length ? `Der manglede priser for ${esc(mangler.join(', '))}.` : ''}</p>
   </div>`);
@@ -621,7 +672,7 @@ function visResultat(res, g, valg, priser, mangler, salg, prisHistorik = priser)
     const fakt = gyldigeFakturaer();
     if (fakt.length) {
       const rk = fakt.map(f => {
-        const egne = g.kilde === 'timedata' ? g.forbrug.filter(x => x.t >= f.a && x.t < f.b) : [];
+        const egne = g.kilde === 'timedata' ? (g.original || g.forbrug).filter(x => x.t >= f.a && x.t < f.b) : [];
         const del = egne.length ? egne : (f.kwh > 0 ? syntetiskForbrug(f.a, f.b, f.kwh) : []);
         if (!del.length) return '';
         const hosBedst = beregnProdukt(bedstF, bedstP, del, prisHistorik, valg).ialt; // samme afgift og tarif som på regningen

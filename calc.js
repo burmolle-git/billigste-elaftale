@@ -77,6 +77,24 @@ export function syntetiskForbrug(fraT, tilT, kwhIalt) {
   return timer.map((t, i) => ({ t, kwh: kwhIalt * vaegt[i] / sum }));
 }
 
+// Ekstra forbrug til noget nyt (elbil eller varmepumpe), som ikke er med i sidste års tal.
+// Lægges på timerne før datoen 'fraT' (står den tom, på alle timer). Efter datoen er det allerede med i målingerne.
+// Elbil: lader om natten (kl. 0-5) eller om aftenen (kl. 17-22).
+// Varmepumpe: 80 % fordelt efter graddage i et normalår (Teknologisk Institut), 20 % jævnt til varmt vand. Et groft skøn.
+const GRADDAGE = [525, 480, 460, 302, 79, 1, 0, 0, 0, 219, 349, 455];
+function ekstraVaegt(t, slags, lader) {
+  const l = lokal(t);
+  if (slags === 'elbil') return lader === 'aften' ? (l.h >= 17 && l.h <= 22 ? 1 : 0) : (l.h <= 5 ? 1 : 0);
+  return 0.8 * GRADDAGE[l.m - 1] / 2870 / timerIMaaned(maanedNoegle(t)) + 0.2 / 8766;
+}
+export function tilfoejEkstra(forbrug, kwhAar, slags, fraT = null, lader = 'nat') {
+  if (!(kwhAar > 0) || !forbrug.length) return forbrug;
+  const fuld = forbrug.map(({ t }) => ekstraVaegt(t, slags, lader));
+  const sumFuld = fuld.reduce((a, b) => a + b, 0) || 1;
+  const faktor = kwhAar * (forbrug.length / 8766) / sumFuld; // hele perioden svarer til årsforbruget
+  return forbrug.map((r, i) => (fraT && r.t >= fraT) || !fuld[i] ? r : { t: r.t, kwh: r.kwh + fuld[i] * faktor });
+}
+
 // ---------- Produkter ----------
 
 function erSpotLinje(p) { return /^spotpris$/i.test((p.name || '').trim()); }

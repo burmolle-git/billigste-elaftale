@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
@@ -106,7 +106,7 @@
   <!-- TRIN 2 -->
   <section class="trin" data-trin="2" hidden>
     <h2>Fortæl lidt om dit hjem</h2>
-    <p class="ledetekst">Tryk på det, der passer. Det hjælper mig med at bede om de rigtige filer og forklare resultatet.</p>
+    <p class="ledetekst">Tryk på det, du har nu. Jeg regner på dit forbrug det seneste år og bruger det som bud på det næste. Derfor skal jeg også vide, om noget er nyt.</p>
     <fieldset class="valg fliser">
       <legend class="skjult">Dit hjem</legend>
       <label class="flise ikon"><input type="checkbox" id="h_elbil">
@@ -128,6 +128,27 @@
       <label><input type="radio" name="elbil" value="lade"> Gennem et ladeselskab, fx Clever eller Monta</label>
       <label><input type="radio" name="elbil" value="egenmaaler"> Bilen har sin egen elmåler og elregning</label>
     </div>
+    <div id="nytBoks" class="underspm" hidden>
+      <p><b>Er noget af det nyt?</b> Sæt kryds, hvis du har fået det inden for det seneste år, eller hvis det er på vej. Så er det ikke med i sidste års tal.</p>
+      <label data-ny="h_elbil"><input type="checkbox" id="n_elbil"> Elbilen er ny eller på vej</label>
+      <label data-ny="h_sol"><input type="checkbox" id="n_sol"> Solcellerne er nye eller på vej</label>
+      <label data-ny="h_batteri"><input type="checkbox" id="n_batteri"> Batteriet er nyt eller på vej</label>
+      <label data-ny="h_varme"><input type="checkbox" id="n_varme"> Varmepumpen eller elvarmen er ny eller på vej</label>
+      <div class="ny-detalje" data-vis-ny="n_elbil" hidden>
+        <p><b>Om elbilen</b></p>
+        <label class="felt"><span>Hvor mange km kører du om året?</span><input id="ny_km" inputmode="numeric" placeholder="fx 15000"></label>
+        <label class="felt"><span>Hvornår lader du mest?</span><select id="ny_lader"><option value="nat">Om natten</option><option value="aften">Når jeg kommer hjem om aftenen</option></select></label>
+        <label class="felt"><span>Hvornår fik du den? (spring over, hvis den er på vej)</span><input id="ny_elbil_dato" type="month"></label>
+        <p class="lille" id="ny_km_tekst">En elbil bruger cirka 0,2 kWh pr. km, når man regner lidt ladetab med.</p>
+      </div>
+      <div class="ny-detalje" data-vis-ny="n_varme" hidden>
+        <p><b>Om varmepumpen eller elvarmen</b></p>
+        <label class="felt"><span>Hvor mange kWh bruger den om året?</span><input id="ny_varme_kwh" inputmode="numeric" placeholder="fx 4000"></label>
+        <label class="felt"><span>Hvornår fik du den? (spring over, hvis den er på vej)</span><input id="ny_varme_dato" type="month"></label>
+        <p class="lille">Tallet står tit i tilbuddet fra installatøren. Har du det ikke, så spørg dem. Jeg lægger mest på om vinteren og lidt hele året til varmt vand.</p>
+      </div>
+      <p class="lille" data-vis-ny="n_sol n_batteri" hidden>Nye solceller og batterier kan jeg ikke regne med på forhånd. Med solceller køber du mindre strøm, mest midt på dagen om sommeren, og et batteri flytter forbruget til andre timer. Beløbene bliver derfor for høje, men listen over de billigste aftaler kan stadig bruges. Prøv igen, når du har haft dem et år.</p>
+    </div>
     <div id="hjemTips" class="tips"></div>
     <label class="felt"><span>Hvordan betaler du regningen?</span>
       <select id="betaling">
@@ -140,7 +161,7 @@
   <!-- TRIN 3 -->
   <section class="trin" data-trin="3" hidden>
     <h2>Dit forbrug</h2>
-    <p class="ledetekst">Jeg skal vide, hvor meget strøm du bruger. Du kan hente dit præcise forbrug, eller du kan bare skrive, hvor meget du bruger om året.</p>
+    <p class="ledetekst">Jeg skal vide, hvor meget strøm du har brugt det seneste år. Du kan hente dit præcise forbrug, eller du kan bare skrive, hvor meget du bruger om året.</p>
     <div id="mobilRaad" class="mobil-raad" hidden>
       <p><b>Du er på en telefon.</b> Det præcise forbrug er nemmest at hente på en computer. Send linket til dig selv, og fortsæt der. Eller tag skønnet herunder, det kan du sagtens på telefonen.</p>
       <p><button class="knap lille-knap" id="sendLink" data-stat="send-link-til-mig-selv">Send linket til mig selv</button> <span id="sendLinkSvar" class="lille" aria-live="polite"></span></p>
@@ -253,6 +274,6 @@
     <p>Siden tæller anonymt besøg, trin og klik med Umami (servere i EU, ingen cookies). Ingen filer, tal eller beløb bliver sendt. <a href="#" id="statistikIndstil">Skift dit valg om statistik</a>.</p>
   </footer>
 </main>
-<script type="module" src="app.js?v=10"></script>
+<script type="module" src="app.js?v=11"></script>
 </body>
 </html>

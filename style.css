@@ -265,3 +265,8 @@ ol.tjekliste li { margin: 6px 0; }
 @media (max-width: 640px) { .fliser.to { grid-template-columns: 1fr; } }
 .skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 #vejSkoen .felt { max-width: 320px; }
+
+/* Nyt i hjemmet */
+#nytBoks label { display: block; margin: 6px 0; }
+.ny-detalje { margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid var(--linje); }
+.ny-detalje .felt { max-width: 360px; }
