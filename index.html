@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -132,16 +132,22 @@
     <p class="ledetekst">Eloverblik er Energinets officielle side. Her ligger dit forbrug time for time. Det tager et par minutter.</p>
     <div class="to-spalter bred-venstre">
       <ol class="vejledning">
-        <li><a class="knap lille-knap" href="https://eloverblik.dk" target="_blank" rel="noopener">Åbn eloverblik.dk</a> i en ny fane. Vælg <b>Privat</b>, og log ind med MitID.</li>
-        <li>Du ser dine målepunkter, altså dine elmålere. Mangler din adresse, så klik <b>Tilføj målepunkt</b> og skriv målepunkt-ID og webadgangskode fra elregningen.</li>
-        <li>Sæt kryds i boksen helt til højre ved målepunktet. <span class="kun-sol" hidden>Med solceller har du to: et for strøm, du køber, og et for strøm, du sælger. Sæt kryds ved begge.</span></li>
-        <li>Klik <b>Hent data</b> og vælg <b>Måledata</b>.</li>
-        <li>Vælg <b>de seneste 12 måneder</b> og tidsopløsning <b>Time</b>.</li>
-        <li>Klik <b>Download</b>. Filen hedder <b>Meterdata.xlsx</b> og ligger i Overførsler.</li>
+        <li><a class="knap lille-knap" href="https://eloverblik.dk" target="_blank" rel="noopener">Åbn eloverblik.dk</a> i en ny fane. Klik <b>LOG PÅ</b> og derefter <b>LOG PÅ SOM PRIVAT</b>, og log ind med MitID.</li>
+        <li>Du ser siden <b>Elmålere</b>. Elmåleren med det grønne mærke <b>Forbrug</b> er den, du køber strøm på. <span class="kun-sol" hidden>Med solceller er der også en med det gule mærke <b>Produktion</b>.</span></li>
+        <li>Klik <b>Handlinger</b> øverst til højre, og vælg <b>Download</b>.</li>
+        <li>Sæt kryds i feltet til venstre for elmåleren<span class="kun-sol" hidden>, eller klik <b>Vælg alle</b>, så begge kommer med</span>. Klik den grønne knap <b>Download</b> øverst.</li>
+        <li>Vælg <b>Forbrug/produktion</b>, og udfyld:
+          <span class="udfyld"><span>Fra dato</span><b id="elFra">samme dag for et år siden</b>
+          <span>Til dato</span><b id="elTil">i går</b>
+          <span>Tidsopløsning</span><b>Time</b>
+          <span>Format</span><b>Excel</b></span>
+          Klik <b>Download</b>.</li>
+        <li>Filen bliver lavet i baggrunden. Åbn menuen (de tre streger øverst til højre), og vælg <b>Downloads</b>. Klik <b>Opdatér</b>, til filen er klar, og hent den. Den havner i mappen Overførsler.</li>
+        <li>Træk filen ind i feltet her ved siden af, eller klik "vælg fil".</li>
       </ol>
       <div class="slip" data-slip="forbrug">
         <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 8h22l12 12v36H16z"/><path d="M38 8v12h12"/><path d="M33 30v16M26 39l7 7 7-7"/></svg>
-        <p><b>Træk Meterdata-filen hertil</b></p>
+        <p><b>Træk filen fra Eloverblik hertil</b></p>
         <p>eller <label class="knap">vælg fil<input type="file" multiple accept=".xlsx,.xls,.csv,.txt" hidden data-filer="forbrug"></label></p>
       </div>
     </div>
@@ -204,6 +210,6 @@
       Beregningen er vejledende og bruger selskabernes priser i dag. Tjek altid aftalen hos selskabet, før du skifter.</p>
   </footer>
 </main>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

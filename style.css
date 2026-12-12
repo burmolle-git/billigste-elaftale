@@ -205,3 +205,6 @@ footer p { max-width: 48em; }
 .resultat-tabel tr.ekstra { display: none; }
 .resultat-tabel.alle tr.ekstra { display: table-row; }
 .vis-alle { margin: 4px 0 8px; }
+
+.udfyld { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 8px 0; padding: 10px 14px; background: #F3F7FA; border-radius: var(--r-lille); font-size: .95rem; }
+.udfyld span { color: var(--svag); }

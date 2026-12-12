@@ -81,6 +81,11 @@ async function start() {
   $('#betaling').addEventListener('change', () => gem('betaling', $('#betaling').value));
   visHjem();
 
+  // Datoerne til Eloverblik: de seneste 12 hele måneder op til i går
+  const iGaar = new Date(Date.now() - 86400000), etAar = new Date(iGaar); etAar.setFullYear(iGaar.getFullYear() - 1); etAar.setDate(etAar.getDate() + 1);
+  const dmy = d => `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+  $('#elFra').textContent = dmy(etAar); $('#elTil').textContent = dmy(iGaar);
+
   // Trin 3 og 4: filer
   for (const zone of $$('[data-slip]')) {
     const slags = zone.dataset.slip;
