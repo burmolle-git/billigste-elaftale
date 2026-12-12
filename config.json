@@ -1,7 +1,7 @@
 {
-  "netselskaber": ["n1_c"],
+  "netselskaber": "alle",
   "salg_netselskaber": ["n1_c"],
   "maaneder_tilbage": 13,
-  "max_kald_pr_koersel": 120,
-  "pause_sekunder": 2
+  "max_kald_pr_koersel": 100,
+  "pause_sekunder": 3
 }

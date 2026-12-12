@@ -1,8 +1,8 @@
 // Kør med: node test/calc.test.mjs
 // Produkterne er Strømlignings egne data for Gasel og Modstrøm (hentet 12-12-2026).
 import assert from 'node:assert/strict';
-import { tillaegProfil, beregnProdukt, sammenlign, fraLokal, lokal, timerIMaaned, syntetiskForbrug, tilTimer } from '../calc.js';
-import { tal, tidspunkt, laesMaaledata, csvTilRaekker } from '../parse.js';
+import { produktStatus, tillaegProfil, beregnProdukt, sammenlign, fraLokal, lokal, timerIMaaned, syntetiskForbrug, tilTimer } from '../calc.js';
+import { tal, tidspunkt, laesMaaledata, csvTilRaekker, omraadeFraPostnr } from '../parse.js';
 
 const spotel = { id: 'modstroem_spotel', name: 'SpotEL', productType: 'variable', consumptionSurcharge: 0.34115, subscriptionMonthly: 15.2, feesMonthly: 0,
   prices: [ { name: 'Spotpris', amount: null, variable: true, minPrice: 0, enabled: true },
@@ -87,6 +87,24 @@ t('skøn: fakturaforbrug fordeles uden at kWh går tabt', () => {
   const s = syntetiskForbrug(fraLokal(2026, 1, 1), fraLokal(2026, 2, 1), 364);
   assert.equal(s.length, 744); assert.ok(Math.abs(s.reduce((a, r) => a + r.kwh, 0) - 364) < 1e-9);
   assert.equal(tilTimer([{ t: 3600, kwh: 1 }, { t: 4500, kwh: 2 }])[0].kwh, 3);
+});
+
+t('prisområde fra postnummer', () => {
+  assert.equal(omraadeFraPostnr('9530'), 'DK1'); assert.equal(omraadeFraPostnr('5000'), 'DK1'); assert.equal(omraadeFraPostnr('3700'), 'DK2');
+  assert.equal(omraadeFraPostnr('4800'), 'DK2'); assert.equal(omraadeFraPostnr('2100'), 'DK2'); assert.equal(omraadeFraPostnr('95'), null);
+});
+
+t('Eloverblik uden overskrifter: fast kolonnerækkefølge', () => {
+  const mp = laesMaaledata([['571313100000000001', '01-08-2026 00:00:00', '01-08-2026 01:00:00', '0,7'], ['571313100000000001', '01-08-2026 01:00:00', '01-08-2026 02:00:00', '0,3']]);
+  assert.deepEqual(mp[0].raekker.map(r => r.kwh), [0.7, 0.3]);
+});
+
+t('introtilbud sorteres fra, og tillæg pr. prisområde bruges', () => {
+  assert.equal(produktStatus({ name: 'X' }, { productType: 'variable', introductoryOffer: true }, 4000, {}), 'Introtilbud (slået fra i filteret)');
+  assert.equal(produktStatus({ name: 'X' }, { productType: 'variable', introductoryOffer: true }, 4000, { intro: true }), null);
+  const p = { consumptionSurcharge: 0.05, prices: [{ name: 'Spotpris', amount: null }, { name: 'Tillæg', amount: 0.03, region: 'DK1' }, { name: 'Tillæg', amount: 0.07, region: 'DK2' }] };
+  assert.ok(Math.abs(tillaegProfil(p, undefined, 'DK1')[0] - 0.03) < 1e-9);
+  assert.ok(Math.abs(tillaegProfil(p, undefined, 'DK2')[0] - 0.07) < 1e-9);
 });
 
 console.log(`\n${ok} test bestået`);

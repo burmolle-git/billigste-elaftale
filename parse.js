@@ -46,8 +46,15 @@ export function laesMaaledata(rows) {
   const norm = x => String(x ?? '').toLowerCase();
   let hi = rows.findIndex(r => r.some(c => /fra|start|from/.test(norm(c))) &&
                                r.some(c => /mængde|maengde|quantity|antal|kwh|værdi/.test(norm(c))));
-  if (hi < 0) throw new Error('Kunne ikke finde overskrifterne (Fra dato og Mængde) i filen.');
-  const hd = rows[hi].map(norm);
+  let hd;
+  if (hi >= 0) hd = rows[hi].map(norm);
+  else {
+    // Ingen genkendelige overskrifter: brug Eloverbliks faste rækkefølge
+    // (A målepunkt, B start, C slut, D mængde) fra første række med et tidspunkt.
+    hi = rows.findIndex(r => r && isFinite(tidspunkt(r[1])) && isFinite(tal(r[3]))) - 1;
+    if (hi < -1) throw new Error('Kunne ikke finde tidspunkter og forbrug i filen. Er det filen fra Eloverblik (Måledata)?');
+    hd = ['målepunkt', 'fra', 'til', 'mængde'];
+  }
   const kol = re => hd.findIndex(h => re.test(h));
   const cFra = kol(/fra|start|from/);
   const cMgd = kol(/mængde|maengde|quantity|antal|værdi/) >= 0 ? kol(/mængde|maengde|quantity|antal|værdi/) : kol(/kwh/);
@@ -79,6 +86,16 @@ export function csvTilRaekker(tekst) {
   const linjer = tekst.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
   const sep = (linjer[0].match(/;/g) || []).length >= (linjer[0].match(/,/g) || []).length ? ';' : ',';
   return linjer.map(l => l.split(sep).map(c => c.replace(/^"|"$/g, '').trim()));
+}
+
+// ---------- Prisområde ----------
+
+// Storebælt deler landet. Postnumre under 5000 (Sjælland, Lolland-Falster, Møn, Bornholm)
+// ligger i Østdanmark (DK2); 5000 og derover (Fyn og Jylland) i Vestdanmark (DK1).
+export function omraadeFraPostnr(p) {
+  const n = parseInt(String(p || '').trim(), 10);
+  if (!(n >= 1000 && n <= 9999)) return null;
+  return n < 5000 ? 'DK2' : 'DK1';
 }
 
 // ---------- Elregning (PDF-tekst) ----------

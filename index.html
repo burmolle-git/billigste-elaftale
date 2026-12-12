@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow">
 <title>Billigste elaftale</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,54 +12,144 @@
 </head>
 <body>
 <main>
-  <h1>Billigste elaftale</h1>
-  <p>Upload dine elregninger eller dit timeforbrug fra Eloverblik, så regner siden ud, hvad du ville have betalt med hver elaftale på markedet.
-    Filerne bliver i din browser. Intet sendes eller gemmes.</p>
-  <p id="status" class="lille">Henter elaftaler ...</p>
+  <h1>Find din billigste elaftale</h1>
+  <p class="intro">Jeg guider dig i fem trin. Først skal jeg vide, hvor du bor, og hvornår på døgnet du bruger strøm, for prisen skifter time for time.
+    Så tjekker vi mine beregninger mod dine egne elregninger, og til sidst regner jeg ud, hvad du ville have betalt hos alle andre elselskaber.</p>
+  <p class="lille">Dine filer bliver på din egen computer eller telefon. Intet sendes eller gemmes.</p>
 
-  <section>
+  <nav id="trinliste" aria-label="Trin">
+    <button data-gaa="1">1. Hvor bor du?</button>
+    <button data-gaa="2">2. Dit hjem</button>
+    <button data-gaa="3">3. Dit forbrug</button>
+    <button data-gaa="4">4. Tjek regningerne</button>
+    <button data-gaa="5">5. Resultat</button>
+  </nav>
+
+  <!-- TRIN 1 -->
+  <section class="trin" data-trin="1">
     <h2>1. Hvor bor du?</h2>
-    <label>Netselskab <select id="net"></select></label>
-    <p class="lille">Netselskabet står på elregningen ved nettariffen, eller på eloverblik.dk under dit målepunkt. Det afgør tariffer og prisområde.</p>
+    <p>Danmark er delt i to prisområder ved Storebælt, og strømmen koster ikke det samme på hver side.</p>
+    <label>Dit postnummer <input id="postnr" inputmode="numeric" maxlength="4" placeholder="fx 9530" autocomplete="postal-code"></label>
+    <p id="omraadeSvar" class="svar" hidden></p>
+    <fieldset class="valg">
+      <legend>Prisområde</legend>
+      <label><input type="radio" name="omraade" value="DK1"> <b>Vestdanmark</b>: Jylland og Fyn og øerne omkring dem</label>
+      <label><input type="radio" name="omraade" value="DK2"> <b>Østdanmark</b>: Sjælland, Lolland-Falster, Møn og Bornholm</label>
+    </fieldset>
+    <details class="hjaelp"><summary>Hvordan ved jeg, om jeg bor øst eller vest?</summary>
+      <p>Grænsen er Storebælt. Bor du i Jylland, på Fyn, Langeland, Ærø, Samsø eller en anden ø vest for Storebælt, er det Vestdanmark.
+        Bor du på Sjælland, Lolland, Falster, Møn eller Bornholm, er det Østdanmark. Postnumre under 5000 ligger i øst, og 5000 og derover i vest.</p>
+      <p>På elregningen kan det også stå som DK1 (vest) eller DK2 (øst).</p>
+    </details>
+
+    <label class="blok">Dit netselskab <select id="net"></select></label>
+    <p class="lille">Netselskabet ejer ledningerne til dit hus. Du kan ikke vælge det selv, det afhænger af adressen. Det bestemmer, hvad transporten af strømmen koster.</p>
+    <details class="hjaelp"><summary>Hvor finder jeg mit netselskab?</summary>
+      <ul>
+        <li>På elregningen, ved linjen med "Nettarif" eller under "Netselskab". Eksempler: N1, Radius, Cerius, Konstant, TREFOR, Dinel.</li>
+        <li>På eloverblik.dk: Klik på dit målepunkt. Netselskabet står ved "Netvirksomhed".</li>
+        <li>Står der kun "Nettarif C" uden navn, så vælg det selskab, der dækker dit område. I Nordjylland er det oftest N1.</li>
+      </ul>
+    </details>
+    <p class="knapper"><button class="knap" data-naeste>Næste</button></p>
   </section>
 
-  <section>
-    <h2>2. Dit forbrug</h2>
-    <div id="slip" class="slip">
-      <p><b>Træk filer hertil</b> eller <label class="knap">vælg filer<input id="filer" type="file" multiple accept=".pdf,.xlsx,.xls,.csv,.txt" hidden></label></p>
-      <p class="lille">Elregninger som PDF og timedata fra Eloverblik (Måledata, eksporteret som Excel). Timedata giver det mest præcise svar.</p>
+  <!-- TRIN 2 -->
+  <section class="trin" data-trin="2" hidden>
+    <h2>2. Dit hjem</h2>
+    <p>Sæt kryds ved det, der passer. Det hjælper mig med at forklare resultatet og at bede om de rigtige filer.</p>
+    <fieldset class="valg">
+      <label><input type="checkbox" id="h_elbil"> Jeg har elbil, som lader hjemme</label>
+      <div class="underspm" data-vis="h_elbil" hidden>
+        <p>Hvordan betaler du for strømmen til bilen?</p>
+        <label><input type="radio" name="elbil" value="regning" checked> Den er med på husets elregning</label>
+        <label><input type="radio" name="elbil" value="lade"> Jeg har en aftale med et ladeselskab (fx Clever, Monta eller elselskabets ladeaftale)</label>
+        <label><input type="radio" name="elbil" value="egenmaaler"> Bilen har sin egen elmåler og sin egen elregning</label>
+      </div>
+      <label><input type="checkbox" id="h_sol"> Jeg har solceller</label>
+      <label><input type="checkbox" id="h_batteri"> Jeg har et husbatteri</label>
+      <label><input type="checkbox" id="h_varme"> Jeg varmer huset op med strøm (varmepumpe eller elvarme)</label>
+    </fieldset>
+    <div id="hjemTips" class="tips"></div>
+    <label class="blok">Hvordan betaler du regningen?
+      <select id="betaling">
+        <option>Betalingsservice</option><option>Betalingskort</option><option>MobilePay</option>
+        <option>Bankoverførsel</option><option value="">Ved ikke</option></select></label>
+    <p class="lille">Nogle selskaber tager et gebyr for Betalingsservice. Det regner jeg med.</p>
+    <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="knap" data-naeste>Næste</button></p>
+  </section>
+
+  <!-- TRIN 3 -->
+  <section class="trin" data-trin="3" hidden>
+    <h2>3. Hent dit forbrug fra Eloverblik</h2>
+    <p>Eloverblik er Energinets officielle side, hvor du kan se, hvor meget strøm du har brugt time for time. Det tager et par minutter.</p>
+    <ol class="vejledning">
+      <li>Gå til <a href="https://eloverblik.dk" target="_blank" rel="noopener">eloverblik.dk</a> (åbner i en ny fane). Vælg <b>Privat</b>, og log ind med MitID.</li>
+      <li>Du ser en liste med dine målepunkter (dine elmålere). Står din adresse ikke på listen, så klik <b>Tilføj målepunkt</b>, og skriv målepunkt-ID og webadgangskode. Begge står på din elregning.</li>
+      <li>Sæt kryds i boksen helt til højre ud for målepunktet. <span class="kun-sol" hidden>Du har solceller, så du har to målepunkter: et for strøm, du køber, og et for strøm, du sælger. Sæt kryds ved begge.</span></li>
+      <li>Klik <b>Hent data</b> og vælg <b>Måledata</b>.</li>
+      <li>Vælg perioden: helst <b>de seneste 12 måneder</b>, så alle årstider kommer med. Vælg tidsopløsning <b>Time</b> (eller Kvarter).</li>
+      <li>Klik <b>Download</b>. Filen hedder som regel <b>Meterdata.xlsx</b> og ligger i mappen Overførsler.</li>
+      <li>Træk filen ind i feltet herunder, eller klik på "vælg filer".</li>
+    </ol>
+    <div class="slip" data-slip="forbrug">
+      <p><b>Træk Meterdata-filen hertil</b> eller <label class="knap">vælg filer<input type="file" multiple accept=".xlsx,.xls,.csv,.txt" hidden data-filer="forbrug"></label></p>
     </div>
-    <div id="filliste"><p class="lille">Ingen filer endnu.</p></div>
-    <label>Eller skriv dit årsforbrug <input id="aarsforbrug" inputmode="decimal" placeholder="fx 4000"> kWh</label>
+    <div id="forbrugListe"></div>
+    <details class="hjaelp"><summary>Jeg kan ikke komme ind på Eloverblik</summary>
+      <p>Så kan du skrive dit årsforbrug i stedet. Det står på årsopgørelsen fra dit elselskab. Resultatet bliver et skøn, fordi jeg så må gætte på, hvornår på døgnet du bruger strømmen.
+        Det betyder mest, hvis du har elbil, solceller, batteri eller varmepumpe.</p>
+      <label>Årsforbrug <input id="aarsforbrug" inputmode="decimal" placeholder="fx 4000"> kWh</label>
+    </details>
+    <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="knap" data-naeste>Næste</button></p>
   </section>
 
-  <section>
-    <h2>3. Detaljer</h2>
+  <!-- TRIN 4 -->
+  <section class="trin" data-trin="4" hidden>
+    <h2>4. Tjek mine beregninger mod dine regninger</h2>
+    <p>Upload dine seneste elregninger som PDF, gerne 2 eller 3. Jeg regner hver regning efter med dit forbrug og din nuværende aftale.
+      Rammer jeg det samme beløb som dit elselskab, ved vi, at beregningerne passer, og at du kan stole på sammenligningen bagefter.</p>
+    <p class="lille">Regningen finder du i din netbank (Betalingsservice), i elselskabets app eller på deres hjemmeside under "Fakturaer".</p>
+    <div class="slip" data-slip="faktura">
+      <p><b>Træk elregninger hertil</b> eller <label class="knap">vælg filer<input type="file" multiple accept=".pdf" hidden data-filer="faktura"></label></p>
+    </div>
     <div class="felter">
       <label>Din nuværende aftale <select id="nuvaerende"></select></label>
-      <label>Betalingsform <select id="betaling">
-        <option>Betalingsservice</option><option>Betalingskort</option><option>MobilePay</option>
-        <option>Bankoverførsel</option><option value="">Selskabets standard</option></select></label>
-      <label>Netabonnement (kr/md ekskl. moms) <input id="netabo" inputmode="decimal" placeholder="fx 45,53"></label>
+      <label>Netabonnement pr. måned, uden moms <input id="netabo" inputmode="decimal" placeholder="fx 45,53"> kr</label>
     </div>
-    <p class="lille">Netabonnementet (netselskabets og Energinets abonnement) er ens for alle elselskaber. Det påvirker ikke rækkefølgen, kun totalen. Det læses fra regningen, hvis det står der.</p>
-    <div class="felter">
-      <label><input type="checkbox" id="fastpris"> Medtag fastprisaftaler</label>
-      <label><input type="checkbox" id="binding"> Medtag aftaler med binding</label>
-      <label><input type="checkbox" id="intro"> Medtag introtilbud</label>
-      <label><input type="checkbox" id="fraraadede"> Medtag selskaber, Strømligning fraråder</label>
-    </div>
+    <details class="hjaelp"><summary>Hvad er netabonnementet?</summary>
+      <p>Det er de faste beløb til netselskabet og Energinet, fx "Net abo C" og "TSO abonnement" på regningen. De er ens for alle elselskaber, så de ændrer ikke, hvilken aftale der er billigst.
+        Jeg læser dem fra regningen, hvis de står der. Ellers kan du lægge dem sammen og skrive summen.</p>
+    </details>
+    <div id="kontrol"></div>
+    <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="knap" data-naeste>Se resultatet</button></p>
   </section>
 
-  <p><button id="beregn" class="knap stor">Find billigste aftale</button> <button id="nulstil" class="knap lys">Fjern filer</button></p>
+  <!-- TRIN 5 -->
+  <section class="trin" data-trin="5" hidden>
+    <h2>5. Din billigste elaftale</h2>
+    <div class="felter filtre">
+      <label><input type="checkbox" id="intro"> Vis introtilbud</label>
+      <label><input type="checkbox" id="binding"> Vis aftaler med binding</label>
+      <label><input type="checkbox" id="fastpris"> Vis fastprisaftaler</label>
+      <label><input type="checkbox" id="fraraadede"> Vis selskaber, Strømligning fraråder</label>
+    </div>
+    <div id="resultat" aria-live="polite"></div>
+    <details class="hjaelp"><summary>Sådan skifter du elselskab</summary>
+      <ul>
+        <li>Bestil den nye aftale hos det nye selskab. De sørger for skiftet og opsiger den gamle aftale for dig.</li>
+        <li>Hav dit aftagenummer (målepunkt-ID) klar. Det står på regningen.</li>
+        <li>Har du solceller, så spørg det nye selskab, om de også køber din overskudsstrøm, og til hvilken pris.</li>
+        <li>Tjek binding og opsigelsesvarsel på din nuværende aftale først.</li>
+      </ul>
+    </details>
+    <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="knap lys" id="nulstil">Start forfra</button></p>
+  </section>
 
-  <section id="resultat" aria-live="polite"></section>
-
+  <p id="status" class="lille"></p>
   <footer class="lille">
-    <p>Priser og elaftaler fra <a href="https://stromligning.dk" target="_blank" rel="noopener">Strømligning</a>
-      (CC BY-NC 4.0), hentet hver nat. Spotpriser fra Nord Pool via Strømligning. Siden er privat og ikke-kommerciel.</p>
-    <p>Beregningen er vejledende. Tillæg, abonnementer og gebyrer er dagens. Betingelser i elselskabernes egne vilkår kan ændre prisen, fx tillæg, der afhænger af nettariffen.
-      Tjek altid aftalen hos selskabet, før du skifter.</p>
+    <p>Priser og elaftaler fra <a href="https://stromligning.dk" target="_blank" rel="noopener">Strømligning</a> (CC BY-NC 4.0), hentet hver nat. Spotpriser fra Nord Pool via Strømligning. Siden er privat og ikke-kommerciel.</p>
+    <p>Beregningen er vejledende. Tillæg, abonnementer og gebyrer er dagens. Tjek altid aftalen hos selskabet, før du skifter.</p>
   </footer>
 </main>
 <script type="module" src="app.js"></script>

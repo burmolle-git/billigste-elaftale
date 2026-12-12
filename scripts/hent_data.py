@@ -168,6 +168,9 @@ def main():
     lev = hent_katalog()
     alle = [s["id"] for s in lev if "udgået" not in s["name"].lower()]
     net_liste = alle if CFG.get("netselskaber") == "alle" else CFG.get("netselskaber", [])
+    # Netselskaber, der allerede har data, kommer først, så de holdes ajour hver nat,
+    # før loftet over kald bruges på at hente historik til nye.
+    net_liste = sorted(net_liste, key=lambda n: not os.path.isdir(os.path.join(DATA, "priser", n)))
     salg_liste = CFG.get("salg_netselskaber", [])
     opgaver = []
     for aar, md in maaneder_tilbage(CFG.get("maaneder_tilbage", 13)):

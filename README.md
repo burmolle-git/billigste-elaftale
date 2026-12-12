@@ -1,17 +1,52 @@
 # Billigste elaftale
 
-Privat, ikke-kommerciel side, der sammenligner danske elaftaler ud fra ens eget forbrug.
+En privat, ikke-kommerciel side for Lars og familien, der finder den billigste elaftale ud fra ens eget forbrug.
 
-- Upload elregninger (PDF) og timedata fra Eloverblik (Excel eller CSV). Filerne læses kun i browseren.
-- Elaftaler, tillæg, gebyrer og timepriser hentes hver nat fra [Strømligning](https://stromligning.dk) (CC BY-NC 4.0) af `scripts/hent_data.py` via GitHub Actions.
-- Hver aftale regnes time for time: spotpris + selskabets tillæg (med døgnform) + nettarif + elafgift + abonnement + gebyr + moms.
+**Siden:** https://burmolle-git.github.io/billigste-elaftale/
 
-## Netselskaber
+## Sådan virker guiden
 
-Timepriserne hentes kun for de netselskaber, der står i `config.json`. Tilføj et netselskabs id (se `data/suppliers.json`), og kør workflowet "Opdater elaftaler og priser" i fanen Actions. `"netselskaber": "alle"` henter alle, men det tager flere nætter.
+1. **Hvor bor du?** Postnummeret afgør, om du bor i Vestdanmark (DK1: Jylland og Fyn) eller Østdanmark (DK2: Sjælland, Lolland-Falster, Møn og Bornholm). Så vælger du dit netselskab.
+2. **Dit hjem.** Elbil, solceller, husbatteri og elvarme. Svarene giver råd om, hvilke data der skal hentes, og hvordan resultatet skal læses.
+3. **Dit forbrug.** Trin for trin til at hente timedata fra eloverblik.dk (filen Meterdata.xlsx) og trække den ind på siden.
+4. **Tjek regningerne.** Du uploader dine seneste elregninger som PDF. Siden regner hver regning efter med dit forbrug og din nuværende aftale og viser, om den rammer samme beløb. Så ved man, at beregningen er til at stole på.
+5. **Resultat.** Alle elaftaler regnet time for time på dit forbrug, sorteret efter pris pr. år. Har du solceller, vises også, hvem der betaler mest for overskudsstrømmen.
 
-## Test
+Filerne læses kun i browseren. Intet sendes eller gemmes. Siden husker kun dine valg (postnummer, netselskab og afkrydsninger) i browseren.
 
-    node test/calc.test.mjs
+## Beregningen
 
-Kilde til priser og elaftaler: Strømligning (stromligning.dk).
+For hver time: (spotpris + selskabets tillæg i den time + nettarif + Energinets tariffer + elafgift) × forbrug, plus abonnement og betalingsgebyr pr. måned, plus moms. Tillæggene bruger dagens priser for hele perioden, så resultatet svarer på: "Hvad ville jeg have betalt, hvis jeg havde haft aftalen?"
+
+Introtilbud, aftaler med binding, fastpris og selskaber, Strømligning fraråder, er skjult som standard og kan slås til.
+
+## Data
+
+Elaftaler, tillæg, gebyrer og timepriser kommer fra [Strømligning](https://stromligning.dk) og bruges efter deres licens, CC BY-NC 4.0: kun ikke-kommercielt og med kildeangivelse.
+
+Workflowet **Opdater elaftaler og priser** (`.github/workflows/opdater.yml`) kører hver nat og gemmer data i `data/`:
+
+| Fil | Indhold |
+|---|---|
+| `data/suppliers.json` | netselskaberne |
+| `data/companies_DK1.json`, `companies_DK2.json` | elselskaber og aftaler |
+| `data/priser/<netselskab>/<år-måned>.json` | timepriser: spot, tariffer i alt og elafgift, kr/kWh uden moms |
+| `data/salg/<netselskab>/<år-måned>.json` | salgspris for solcellestrøm |
+| `data/meta.json` | hvornår og hvad der blev hentet, og eventuelle fejl |
+
+Hvilke netselskaber der hentes, står i `config.json`. Med `"alle"` hentes alle, højst 100 kald pr. nat, så historikken for nye netselskaber bygges op over nogle nætter. Mangler en måned, prøver siden at hente den direkte fra Strømligning.
+
+En gratis API-nøgle fra Strømligning kan lægges som hemmelighed med navnet `STROMLIGNING_API_KEY` (Settings, Secrets and variables, Actions). Den er frivillig.
+
+## Filer
+
+| Fil | Hvad |
+|---|---|
+| `index.html`, `style.css` | siden og guiden |
+| `app.js` | guidens trin, filer, kontrol og resultat |
+| `calc.js` | beregningen (bruges også af testene) |
+| `parse.js` | læsning af elregninger og Eloverblik-filer, postnummer til prisområde |
+| `scripts/hent_data.py` | den natlige hentning |
+| `test/calc.test.mjs` | test: `node test/calc.test.mjs` |
+
+Elregninger og forbrugsfiler må aldrig lægges i repoet. `.gitignore` udelukker pdf, xlsx, xls og csv.

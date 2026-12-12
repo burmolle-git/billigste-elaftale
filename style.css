@@ -33,3 +33,29 @@ footer { margin-top: 30px; }
   body { font-size: 16px; }
   table th:nth-child(5), table td:nth-child(5), table th:nth-child(7), table td:nth-child(7) { display: none; }
 }
+
+/* Guiden */
+.intro { font-size: 1.05rem; }
+nav#trinliste { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 4px; }
+nav#trinliste button { font: inherit; font-size: 0.9rem; border: 1px solid var(--linje); background: #fff; border-radius: 999px; padding: 6px 12px; cursor: pointer; color: var(--svag); }
+nav#trinliste button.aktiv { background: var(--accent); border-color: var(--accent); color: #fff; }
+.trin h2 { font-size: 1.4rem; }
+fieldset.valg { border: 0; padding: 0; margin: 10px 0; }
+fieldset.valg legend { font-weight: 700; margin-bottom: 4px; }
+fieldset.valg > label, .underspm label { display: flex; margin: 8px 0; align-items: flex-start; }
+fieldset.valg input { margin-top: 5px; }
+.underspm { margin: 0 0 8px 28px; padding-left: 12px; border-left: 3px solid var(--linje); }
+.underspm p { margin: 4px 0; }
+label.blok { display: flex; flex-direction: column; align-items: flex-start; margin-top: 18px; }
+.svar { background: var(--lys); border-radius: 8px; padding: 8px 12px; }
+.tips p { background: #f4f6fa; border-left: 4px solid var(--accent); padding: 8px 12px; margin: 8px 0; }
+details.hjaelp { margin: 10px 0; }
+details.hjaelp summary { cursor: pointer; color: var(--accent); }
+details.hjaelp > *:not(summary) { margin-left: 4px; }
+ol.vejledning li { margin: 8px 0; }
+.knapper { margin-top: 22px; }
+.ok { color: var(--accent); font-weight: 700; }
+.fil.ok { color: inherit; font-weight: normal; }
+input.lilleinput { width: 7em; text-align: right; }
+.filtre { margin-bottom: 12px; }
+.fejlbesked { font-weight: 700; }
