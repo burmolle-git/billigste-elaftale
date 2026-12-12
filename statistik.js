@@ -24,6 +24,7 @@ export function valg() { return gem(NOEGLE_VALG); }
 function send(fn) { if (klar && window.umami) { try { fn(window.umami); } catch { /* statistik må aldrig ødelægge siden */ } } else kø.push(fn); }
 
 export function sidevisning(sti, titel) { send(u => u.track(p => ({ ...p, url: sti, title: titel }))); }
+export function aktiv() { return !!(UMAMI_ID && klar && window.umami); }
 export function haendelse(navn, data) { send(u => (data ? u.track(navn, data) : u.track(navn))); }
 
 function identificer() {

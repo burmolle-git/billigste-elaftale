@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Henter elaftaler og timepriser fra Strømligning til mappen data/.
+"""Henter elaftaler og timepriser til mappen data/.
+
+Spotpriser kommer fra Energinets Energi Data Service (CC BY 4.0) og hentes én gang i døgnet.
+Elaftaler, nettariffer og afgifter kommer fra Strømligning (CC BY-NC 4.0).
 
 Køres hver nat af GitHub Actions (.github/workflows/opdater.yml), men kan også
 køres i hånden: python scripts/hent_data.py
@@ -13,6 +16,7 @@ Filer:
   data/priser/<net>/<ÅÅÅÅ-MM>.json   timepriser: [utc-sekunder, spot, nettarif i alt, elafgift]
                                      alle i kr/kWh ekskl. moms
   data/salg/<net>/<ÅÅÅÅ-MM>.json     salgspris for solcellestrøm: [utc-sekunder, kr/kWh]
+  data/spot/<DK1|DK2>/<ÅÅÅÅ-MM>.json spotpris fra Energinet: [utc-sekunder, kr/kWh ekskl. moms]
   data/meta.json                     hvornår og hvad der blev hentet
 """
 import datetime as dt
@@ -166,7 +170,52 @@ def maaneder_tilbage(antal):
     return ud  # nyeste først
 
 
+EDS = "https://api.energidataservice.dk/dataset/DayAheadPrices"
+EDS_FRA = dt.datetime(2025, 10, 1, tzinfo=DK)  # datasættet starter her
+
+
+def hent_spot():
+    """Spotpriser fra Energinet. Én gang i døgnet, ét kald pr. prisområde. Kvarterer lægges sammen til timer."""
+    status = laes("spot/status.json") or {}
+    sidst = status.get("hentet")
+    if sidst and dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(sidst) < dt.timedelta(hours=20):
+        return "spring over"
+    (aar, md) = maaneder_tilbage(CFG.get("maaneder_tilbage", 13))[-1]
+    fra = max(maaned_graenser(aar, md)[0], EDS_FRA)
+    til = dt.datetime.now(DK) + dt.timedelta(days=2)
+    for omr in ("DK1", "DK2"):
+        params = {"start": fra.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M"),
+                  "end": til.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M"),
+                  "filter": json.dumps({"PriceArea": [omr]}), "columns": "TimeUTC,DayAheadPriceDKK",
+                  "sort": "TimeUTC asc", "limit": 0}
+        url = EDS + "?" + urllib.parse.urlencode(params)
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=180) as r:  # 4xx forsøges ikke igen
+            recs = json.load(r).get("records", [])
+        timer = {}
+        for rec in recs:
+            if rec.get("DayAheadPriceDKK") is None:
+                continue
+            t = int(dt.datetime.fromisoformat(rec["TimeUTC"]).replace(tzinfo=dt.timezone.utc).timestamp())
+            timer.setdefault(t - t % 3600, []).append(rec["DayAheadPriceDKK"] / 1000)
+        pr_maaned = {}
+        for h, vs in sorted(timer.items()):
+            mk = dt.datetime.fromtimestamp(h, DK).strftime("%Y-%m")
+            pr_maaned.setdefault(mk, []).append([h, round(sum(vs) / len(vs), 6)])
+        for mk, rows in pr_maaned.items():
+            skriv(f"spot/{omr}/{mk}.json", {"rows": rows, "kilde": "Energinet, Energi Data Service (DayAheadPrices), CC BY 4.0",
+                                            "hentet": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
+        time.sleep(5)
+    skriv("spot/status.json", {"hentet": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
+    return "hentet"
+
+
 def main():
+    try:
+        print("Spotpriser fra Energinet:", hent_spot())
+    except Exception as e:  # noqa: BLE001
+        fejl.append(f"spot fra Energinet: {e}")
+        print("FEJL spot fra Energinet", e, file=sys.stderr)
     lev = hent_katalog()
     alle = [s["id"] for s in lev if "udgået" not in s["name"].lower()]
     net_liste = alle if CFG.get("netselskaber") == "alle" else CFG.get("netselskaber", [])
@@ -207,7 +256,7 @@ def main():
     skriv("meta.json", {"opdateret": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                         "netselskaber": net_liste, "salg_netselskaber": salg_liste,
                         "maaneder_hentet": hentet, "mangler": mangler, "kald": kald, "fejl": fejl[:20],
-                        "kilde": "Strømligning (stromligning.dk), CC BY-NC 4.0"})
+                        "kilde": "Elaftaler, tariffer og afgifter: Strømligning (stromligning.dk), CC BY-NC 4.0. Spotpriser: Energinet (energidataservice.dk), CC BY 4.0"})
     print(f"Færdig: {hentet} måneder hentet med {kald} kald, {len(fejl)} fejl.")
     return 0
 

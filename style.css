@@ -1,3 +1,7 @@
+/* Atkinson Hyperlegible (SIL Open Font License, se fonts/LICENSE-OFL.txt), ligger på siden selv */
+@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-style: italic; font-weight: 400; font-display: swap; src: url(fonts/atkinson-hyperlegible-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); }
 /* Billigste elaftale. Ét markant element: døgnkurven og elledningen. Resten er roligt. */
 :root {
   --blaek: #16324F;      /* tekst og mørke flader */
@@ -270,3 +274,11 @@ ol.tjekliste li { margin: 6px 0; }
 #nytBoks label { display: block; margin: 6px 0; }
 .ny-detalje { margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid var(--linje); }
 .ny-detalje .felt { max-width: 360px; }
+
+/* Meld en fejl */
+.fejl-dialog { max-width: 560px; width: calc(100% - 32px); border: 2px solid var(--blaek); border-radius: var(--r); padding: 20px 24px; color: var(--blaek); }
+.fejl-dialog::backdrop { background: rgba(22, 50, 79, .45); }
+.fejl-dialog h2 { margin-top: 0; }
+.fejl-dialog .felt { max-width: none; }
+.fejl-dialog textarea, .fejl-dialog input, .fejl-dialog select { font: inherit; }
+footer .tekstknap { font-size: inherit; }

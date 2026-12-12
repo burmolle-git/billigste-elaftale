@@ -7,10 +7,8 @@
 <meta name="theme-color" content="#16324F">
 <title>Billigste elaftale</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2316324F'/%3E%3Cpath d='M18 5 9 18h6l-2 9 9-13h-6z' fill='%23F2B705'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -258,8 +256,24 @@
         <li>Tjek binding og opsigelsesvarsel på din nuværende aftale først.</li>
       </ul>
     </details>
+    <p class="lille">Ser noget forkert ud? <button class="tekstknap" data-meld-fejl>Meld en fejl</button>. Du kan også læse, <a href="metode.html">hvordan siden regner</a>.</p>
     <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="tekstknap" id="nulstil" data-stat="start-forfra">Start forfra</button></p>
   </section>
+
+  <dialog id="fejlDialog" class="fejl-dialog" aria-labelledby="fejlTitel">
+    <form method="dialog">
+      <h2 id="fejlTitel">Meld en fejl</h2>
+      <p>Er en pris forkert, mangler et elselskab, eller virker noget ikke? Så vil jeg gerne vide det.</p>
+      <label class="felt"><span>Hvad drejer det sig om?</span>
+        <select id="fejlEmne"><option>En pris eller aftale er forkert</option><option>Et elselskab mangler</option><option>Min regning passer ikke</option>
+          <option>Noget på siden virker ikke</option><option>Noget er svært at forstå</option><option>Andet</option></select></label>
+      <label class="felt"><span>Hvilket elselskab eller hvilken aftale? (hvis det passer)</span><input id="fejlSelskab" maxlength="80"></label>
+      <label class="felt"><span>Skriv kort, hvad der er galt</span><textarea id="fejlTekst" maxlength="400" rows="4"></textarea></label>
+      <p class="lille">Skriv ikke navn, adresse, telefonnummer eller andet personligt. Beskeden sendes anonymt sammen med det trin, du er på, og kun Lars kan læse den.</p>
+      <p id="fejlSvar" class="lille" aria-live="polite"></p>
+      <p class="knapper"><button class="knap" id="fejlSend" type="button">Send</button> <button class="knap lys" value="luk">Luk</button></p>
+    </form>
+  </dialog>
 
   <aside id="samtykke" class="samtykke" hidden aria-label="Statistik">
     <p><b>Må jeg se, om du kommer igen?</b> Siden tæller anonymt, hvilke trin og knapper der bliver brugt, så vejledningen kan blive bedre. Ingen filer, tal eller beløb bliver sendt.
@@ -269,11 +283,12 @@
 
   <footer>
     <p id="status"></p>
-    <p>Priser og elaftaler fra <a href="https://stromligning.dk" target="_blank" rel="noopener">Strømligning</a> (CC BY-NC 4.0), opdateret flere gange i døgnet. Spotpriser fra Nord Pool. Privat og ikke-kommerciel side.
+    <p>Priser og elaftaler fra <a href="https://stromligning.dk" target="_blank" rel="noopener">Strømligning</a> (CC BY-NC 4.0), opdateret flere gange i døgnet. Spotpriser fra <a href="https://www.energidataservice.dk" target="_blank" rel="noopener">Energinet</a> (CC BY 4.0). Privat og ikke-kommerciel side.
       Beregningen er vejledende og bruger selskabernes priser i dag. Tjek altid aftalen hos selskabet, før du skifter.</p>
     <p>Siden tæller anonymt besøg, trin og klik med Umami (servere i EU, ingen cookies). Ingen filer, tal eller beløb bliver sendt. <a href="#" id="statistikIndstil">Skift dit valg om statistik</a>.</p>
+    <p><a href="metode.html">Sådan regner siden, og hvem står bag</a>. Har du fundet en fejl? <button class="tekstknap" data-meld-fejl>Meld en fejl</button>.</p>
   </footer>
 </main>
-<script type="module" src="app.js?v=11"></script>
+<script type="module" src="app.js?v=12"></script>
 </body>
 </html>

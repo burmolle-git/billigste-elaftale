@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#16324F">
+<title>Sådan regner siden - Billigste elaftale</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2316324F'/%3E%3Cpath d='M18 5 9 18h6l-2 9 9-13h-6z' fill='%23F2B705'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=12">
+<style>
+  .metode { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+  .metode .trin { margin: 0 0 20px; }
+  .metode h1 { margin: 0 0 8px; }
+  .metode h2 { margin-top: 0; }
+  .metode li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<main class="metode">
+  <p><a href="./">Tilbage til guiden</a></p>
+  <h1>Sådan regner siden, og hvem står bag</h1>
+  <p class="ledetekst">Her kan du se, hvor tallene kommer fra, hvordan siden regner, og hvad den ikke kan.</p>
+
+  <section class="trin">
+    <h2>Hvem står bag</h2>
+    <p>Siden er lavet af Lars som et privat projekt, først og fremmest til hans familie. Den er gratis og uden reklamer.</p>
+    <p>Siden tjener ingen penge, heller ikke når du skifter elselskab via et link herfra. Ingen elselskaber betaler for at være med eller for at stå højt på listen. Rækkefølgen afhænger kun af, hvad aftalen koster med dit forbrug.</p>
+    <p>Siden koster ikke noget at drive. Den ligger gratis på GitHub Pages, og statistikken kører på Umamis gratis plan.</p>
+  </section>
+
+  <section class="trin">
+    <h2>Hvor tallene kommer fra</h2>
+    <ul>
+      <li><b>Elselskabernes aftaler, nettariffer og afgifter</b> kommer fra <a href="https://stromligning.dk" target="_blank" rel="noopener">Strømligning</a> (licens CC BY-NC 4.0). De opdateres flere gange i døgnet.</li>
+      <li><b>Spotpriserne</b> kommer fra <a href="https://www.energidataservice.dk" target="_blank" rel="noopener">Energinet</a>, Energi Data Service (licens CC BY 4.0). De hentes én gang i døgnet.</li>
+      <li><b>Dit forbrug</b> kommer fra den fil, du selv henter på eloverblik.dk, eller fra det årsforbrug, du skriver.</li>
+      <li><b>Dine regninger</b> læser siden i din egen browser. Filerne sendes ingen steder hen.</li>
+    </ul>
+    <p>Datoen for den seneste opdatering står nederst på forsiden.</p>
+  </section>
+
+  <section class="trin">
+    <h2>Sådan regner siden</h2>
+    <p>For hver time i dit forbrug lægger siden disse dele sammen og ganger med antal kWh:</p>
+    <ul>
+      <li>Spotprisen i den time.</li>
+      <li>Elselskabets tillæg. Formen over døgnet kommer fra selskabets prisliste, og niveauet er Strømlignings gennemsnitlige tillæg, som også tæller de tillæg med, Strømligning har fundet gemt andre steder.</li>
+      <li>Nettariffen og Energinets tariffer i den time.</li>
+      <li>Elafgiften.</li>
+    </ul>
+    <p>Derefter lægges abonnement og gebyrer til for hver måned, sammen med netselskabets og Energinets abonnement, og til sidst 25 % moms.</p>
+    <p>Resultatet bruger de tariffer og den elafgift, der gælder i dag, så det viser, hvad det næste år vil koste. Tjekket af dine regninger bruger de satser, der gjaldt dengang, så det kan sammenlignes med det, du faktisk betalte.</p>
+    <p>Har du ikke timedata fra Eloverblik, fordeler siden dit årsforbrug efter et almindeligt døgn i en husstand. Så bliver svaret et skøn.</p>
+    <p>Har du fortalt, at du har fået elbil eller varmepumpe inden for det seneste år, lægger siden det forventede forbrug til: cirka 0,2 kWh pr. km for elbilen og varmepumpens forbrug fordelt efter et normalt års fyringssæson.</p>
+  </section>
+
+  <section class="trin">
+    <h2>Hvilke aftaler er med</h2>
+    <p>Siden sammenligner de aftaler, Strømligning har registreret for dit prisområde. Det er ikke nødvendigvis hele markedet.</p>
+    <p>Disse er altid taget fra: lukkede selskaber, aftaler kun for eksisterende kunder og aftaler, Strømligning ikke selv sammenligner. Introtilbud, aftaler med binding, fastpris og selskaber, Strømligning fraråder, er slået fra fra starten, men du kan slå dem til under "Vis flere slags aftaler".</p>
+  </section>
+
+  <section class="trin">
+    <h2>Det kan siden ikke</h2>
+    <ul>
+      <li>Beregningen er vejledende. Tjek altid aftalen hos selskabet, før du skifter.</li>
+      <li>Et selskab kan have gebyrer, som hverken Strømligning eller siden kender.</li>
+      <li>Energinet regner spotprisen om fra euro med Nationalbankens kurs. Den kan derfor afvige en smule fra den spotpris, dit elselskab bruger.</li>
+      <li>Prisen for at sælge solcellestrøm regnes indtil videre kun i nogle netområder.</li>
+      <li>Nye solceller og batterier kan siden ikke regne med på forhånd.</li>
+    </ul>
+  </section>
+
+  <section class="trin">
+    <h2>Dine data</h2>
+    <p>Dine filer, tal og beløb bliver på din egen computer eller telefon. Siden tæller anonymt, hvilke trin og knapper der bliver brugt, med Umami (servere i EU, ingen cookies). Siger du ja til det, gemmer siden et tilfældigt nummer i din browser, så den kan se, om du kommer igen.</p>
+  </section>
+
+  <section class="trin">
+    <h2>Har du fundet en fejl?</h2>
+    <p>Så vil jeg meget gerne vide det. <a href="./#meld-fejl">Meld en fejl</a>.</p>
+  </section>
+</main>
+</body>
+</html>

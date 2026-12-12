@@ -26,6 +26,8 @@ Introtilbud, aftaler med binding, fastpris og selskaber, Strømligning fraråder
 
 ## Data
 
+Spotpriserne kommer fra Energinets Energi Data Service (datasættet DayAheadPrices, CC BY 4.0) og hentes én gang i døgnet til `data/spot/<DK1|DK2>/<ÅÅÅÅ-MM>.json`. Mangler en fil, bruger siden Strømlignings spotpris.
+
 Elaftaler, tillæg, gebyrer og timepriser kommer fra [Strømligning](https://stromligning.dk) og bruges efter deres licens, CC BY-NC 4.0: kun ikke-kommercielt og med kildeangivelse.
 
 Workflowet **Opdater elaftaler og priser** (`.github/workflows/opdater.yml`) kører hver time og gemmer data i `data/`:

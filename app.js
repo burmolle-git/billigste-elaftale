@@ -1,11 +1,11 @@
 // Billigste elaftale: guiden i fem trin. Alt regnes i browseren.
-import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=11';
-import * as stat from './statistik.js?v=11';
-import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=11';
+import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=12';
+import * as stat from './statistik.js?v=12';
+import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=12';
 
-const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
-const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
-const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+const PDFJS = new URL('./vendor/pdfjs/pdf.min.mjs', import.meta.url).href; // pdf.js 4.10.38, Apache 2.0
+const PDFJS_WORKER = new URL('./vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
+const XLSX_URL = new URL('./vendor/xlsx/xlsx.full.min.js', import.meta.url).href; // SheetJS 0.18.5, Apache 2.0
 const STROMLIGNING = 'https://stromligning.dk/api';
 
 const $ = s => document.querySelector(s);
@@ -19,7 +19,7 @@ const kwhTekst = x => x.toLocaleString('da-DK', { maximumFractionDigits: 0 }) + 
 const S = {
   netselskaber: [], firmaer: { DK1: [], DK2: [] }, meta: null,
   maalepunkter: [], fakturaer: [],
-  prisCache: new Map(), salgCache: new Map(), trin: 1
+  prisCache: new Map(), spotCache: new Map(), salgCache: new Map(), trin: 1
 };
 
 // ---------- Hukommelse i browseren (kun valg, aldrig filer) ----------
@@ -113,6 +113,9 @@ async function start() {
   visVej();
   $('#mobilRaad').hidden = !erMobil();
   $('#sendLink').addEventListener('click', sendLink);
+  $$('[data-meld-fejl]').forEach(b => b.addEventListener('click', aabnFejl));
+  $('#fejlSend').addEventListener('click', sendFejl);
+  if (location.hash === '#meld-fejl') setTimeout(aabnFejl, 300);
 
   // Trin 5
   for (const id of ['intro', 'binding', 'fastpris', 'fraraadede'])
@@ -137,6 +140,24 @@ function visVej() {
   const v = $('input[name="vej"]:checked')?.value;
   $('#vejFil').hidden = v !== 'fil';
   $('#vejSkoen').hidden = v !== 'skoen';
+}
+
+function aabnFejl() {
+  $('#fejlSvar').textContent = '';
+  $('#fejlDialog').showModal();
+}
+
+// Fjern det, der ligner mail, telefon- eller kontonumre, før beskeden sendes
+const rens = t => t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[fjernet]').replace(/\d[\d .-]{6,}\d/g, '[fjernet]').trim();
+
+function sendFejl() {
+  const svar = $('#fejlSvar');
+  const tekst = rens($('#fejlTekst').value).slice(0, 400), selskab = rens($('#fejlSelskab').value).slice(0, 80);
+  if (!tekst && !selskab) { svar.textContent = 'Skriv lidt om, hvad der er galt, før du sender.'; return; }
+  if (!stat.aktiv()) { svar.textContent = 'Beskeden kunne ikke sendes. Måske blokerer din browser statistik. Fortæl det i stedet til Lars.'; return; }
+  stat.haendelse('fejl-meldt', { emne: $('#fejlEmne').value, selskab, tekst, trin: S.trin });
+  $('#fejlTekst').value = ''; $('#fejlSelskab').value = '';
+  svar.textContent = 'Tak. Beskeden er sendt.';
 }
 
 async function sendLink() {
@@ -359,9 +380,23 @@ async function hentPriser(netId, maaneder, slags) {
     }
     const rows = cache.get(noegle);
     if (!rows || !rows.length) { mangler.push(mk); continue; }
-    for (const r of rows) kort.set(r[0], slags === 'salg' ? r[1] : { spot: r[1], net: r[2], afgift: r[3] });
+    const spot = slags === 'priser' ? await hentSpot(netId, mk) : null;
+    for (const r of rows) kort.set(r[0], slags === 'salg' ? r[1] : { spot: spot?.get(r[0]) ?? r[1], net: r[2], afgift: r[3] });
   }
   return { kort, mangler };
+}
+
+// Spotpris fra Energinet (Energi Data Service). Mangler filen, bruges Strømlignings spotpris.
+async function hentSpot(netId, mk) {
+  const omr = S.netselskaber.find(s => s.id === netId)?.priceArea;
+  if (!omr) return null;
+  const noegle = omr + '/' + mk;
+  if (!S.spotCache.has(noegle)) {
+    let kort = null;
+    try { kort = new Map((await hentJson(`data/spot/${omr}/${mk}.json`)).rows); } catch { kort = null; }
+    S.spotCache.set(noegle, kort);
+  }
+  return S.spotCache.get(noegle);
 }
 
 // Reserve: hent direkte fra Strømligning, hvis måneden ikke ligger i data-mappen.
