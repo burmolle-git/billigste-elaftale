@@ -2,7 +2,7 @@ name: Opdater elaftaler og priser
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # hver 3. time; Strømligning tillader kun få kald ad gangen uden API-nøgle
+    - cron: "17 * * * *"   # hver time; Strømligning tillader kun ca. 20 kald ad gangen
   workflow_dispatch:
 
 permissions:
