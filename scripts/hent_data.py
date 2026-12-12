@@ -83,7 +83,7 @@ def laes(sti):
 
 # Felter, siden bruger. Resten (logoer, åbningstider, regningslayout) gemmes ikke.
 FIRMA_FELTER = ["name", "slug", "link", "avoid", "avoidReason", "closed", "closedReason",
-                "complianceScore", "verified", "surplusProduction"]
+                "complianceScore", "verified", "surplusProduction", "factors", "certified", "dataAgreement"]
 PRODUKT_FELTER = ["id", "name", "productType", "fixedPriceKind", "fixedPrice", "consumptionSurcharge",
                   "subscriptionMonthly", "feesMonthly", "creationFee", "bindingPeriod", "durationMonths",
                   "introductoryOffer", "introductoryOfferConditions", "existingCustomersOnly",
@@ -100,6 +100,8 @@ def hent_katalog():
         ud = []
         for f in firmaer:
             ff = {k: f.get(k) for k in FIRMA_FELTER if k in f}
+            info = f.get("additionalInfo") or {}
+            ff["kontakt"] = {k: info.get(k) for k in ("phone", "email") if info.get(k)}
             ff["products"] = [{k: p.get(k) for k in PRODUKT_FELTER if k in p} for p in f.get("products", [])]
             ud.append(ff)
         skriv(f"companies_{omr}.json", ud)

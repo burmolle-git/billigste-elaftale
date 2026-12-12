@@ -166,7 +166,7 @@ th { font-size: .82rem; color: var(--svag); font-weight: 700; }
 .tal { text-align: right; white-space: nowrap; }
 input.lilleinput { width: 7.5em; padding: 6px 8px; text-align: right; }
 tr.nu { background: var(--gul-lys); }
-tbody tr:first-child td:nth-child(3) { font-weight: 700; }
+.resultat-tabel tbody tr:first-child td:nth-child(3) { font-weight: 700; }
 
 .kort { display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; align-items: center; background: var(--blaek); color: #fff;
   border-radius: var(--r-stor); padding: 26px 28px; margin: 6px 0 22px; }
@@ -208,3 +208,30 @@ footer p { max-width: 48em; }
 
 .udfyld { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 8px 0; padding: 10px 14px; background: #F3F7FA; border-radius: var(--r-lille); font-size: .95rem; }
 .udfyld span { color: var(--svag); }
+
+/* Skift til billigste */
+.skift { border: 2px solid var(--gul); border-radius: var(--r-stor); padding: 20px 24px; margin: 0 0 22px; background: #FFFDF4; }
+.skift h3 { margin: 0 0 12px; font-size: 1.3rem; }
+.skift .knap { box-shadow: inset 0 -3px 0 var(--gul); }
+ol.tjekliste { padding-left: 22px; margin: 14px 0; }
+ol.tjekliste li { margin: 6px 0; }
+
+/* Omdømme */
+.score { display: inline-grid; place-items: center; min-width: 30px; height: 24px; padding: 0 6px; border-radius: 999px; font-weight: 700; font-size: .8rem; color: #fff; vertical-align: middle; }
+.score.god { background: var(--groen); }
+.score.middel { background: var(--orange); }
+.score.svag { background: var(--roed); }
+.resultat-tabel td:last-child a { margin-right: 6px; white-space: nowrap; }
+
+/* Måned for måned */
+.graf { margin: 8px 0 20px; }
+.graf svg { width: 100%; height: auto; display: block; }
+.graf rect.nu { fill: #9DB2C6; }
+.graf rect.bedst { fill: var(--gul); }
+.graf text { font-size: 12px; fill: var(--svag); text-anchor: middle; }
+.graf .akse { stroke: var(--linje); }
+.graf figcaption { font-size: .85rem; color: var(--svag); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.prik { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-left: 8px; }
+.prik.nu { background: #9DB2C6; } .prik.bedst { background: var(--gul); }
+.sparet-tal { color: var(--groen); font-weight: 700; }
+.trin h3 { font-size: 1.2rem; margin: 26px 0 6px; }

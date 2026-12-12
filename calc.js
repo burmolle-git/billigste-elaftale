@@ -12,10 +12,17 @@ const dtf = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
 });
 
-// Dansk lokal tid for et UTC-tidspunkt (sekunder) -> {y, m, d, h}
+// Dansk lokal tid for et UTC-tidspunkt (sekunder) -> {y, m, d, h}.
+// Huskes, fordi samme timer regnes igennem for hver af de flere hundrede aftaler.
+const lokalCache = new Map();
 export function lokal(t) {
+  let v = lokalCache.get(t);
+  if (v) return v;
   const p = Object.fromEntries(dtf.formatToParts(new Date(t * 1000)).map(x => [x.type, x.value]));
-  return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour, min: +p.minute };
+  v = { y: +p.year, m: +p.month, d: +p.day, h: +p.hour, min: +p.minute };
+  if (lokalCache.size > 200000) lokalCache.clear();
+  lokalCache.set(t, v);
+  return v;
 }
 
 // Dansk lokal tid -> UTC-sekunder. Ved sommertid/vintertid vælges første mulighed.
@@ -187,6 +194,7 @@ export function beregnProdukt(firma, produkt, forbrug, priser, valg = {}) {
     oprettelse: produkt.creationFee ?? null,
     fraraadet: !!firma.avoid, fraraadetGrund: firma.avoidReason || '',
     score: firma.complianceScore ?? null,
+    kontakt: firma.kontakt || null, faktorer: firma.factors || [], certificeret: !!firma.certified,
     maaneder
   };
 }

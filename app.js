@@ -1,6 +1,6 @@
 // Billigste elaftale: guiden i fem trin. Alt regnes i browseren.
-import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar } from './calc.js';
-import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js';
+import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar } from './calc.js?v=6';
+import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=6';
 
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
 const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
@@ -254,13 +254,14 @@ function visForbrug() {
     if (m.fejl) return `<div class="fil fejl"><b>${esc(m.fil)}</b>: ${esc(m.fejl)}</div>`;
     const kwh = m.raekker.reduce((s, r) => s + r.kwh, 0);
     const dage = Math.round(m.raekker.length / 24);
-    return `<div class="fil ok"><b>${esc(m.fil)}</b>: målepunkt ${esc(m.id)}<br>
+    const art = m.produktion ? 'Solcellestrøm, du sælger' : m.ingen ? 'Teknisk måler (bruges ikke)' : 'Strøm, du køber';
+    return `<div class="fil ${m.ingen ? '' : 'ok'}"><b>${esc(art)}</b>, målepunkt ...${esc(String(m.id).slice(-4))}<br>
       ${esc(dato(m.raekker[0]?.t))} til ${esc(dato(m.raekker.at(-1)?.t))} (${dage} dage), i alt ${kwhTekst(kwh)}.
       ${dage < 300 ? '<span class="advarsel">Mindre end et år. Hent gerne 12 måneder, så alle årstider er med.</span>' : ''}
       <label>Det er <select data-mp="${i}">
-        <option value="forbrug" ${!m.produktion ? 'selected' : ''}>strøm, jeg køber</option>
+        <option value="forbrug" ${!m.produktion && !m.ingen ? 'selected' : ''}>strøm, jeg køber</option>
         <option value="produktion" ${m.produktion ? 'selected' : ''}>strøm, jeg sælger (solceller)</option>
-        <option value="ingen">ikke med</option></select></label></div>`;
+        <option value="ingen" ${m.ingen ? 'selected' : ''}>ikke med</option></select></label></div>`;
   });
   $('#forbrugListe').innerHTML = ud.join('');
   $$('#forbrugListe [data-mp]').forEach(el => el.addEventListener('change', () => {
@@ -425,6 +426,58 @@ async function kontrol() {
   }));
 }
 
+// ---------- Omdømme og skift ----------
+
+function trustpilotLink(navn) { return `https://dk.trustpilot.com/search?query=${encodeURIComponent(navn)}`; }
+function klagerLink(navn) {
+  return `https://www.google.com/search?q=${encodeURIComponent(`"${navn}" elselskab påbud OR politianmeldelse OR dom OR Ankenævnet`)}`;
+}
+function omdoemme(x) {
+  const dele = [];
+  if (x.score != null) dele.push(`<span class="score ${x.score >= 80 ? 'god' : x.score >= 60 ? 'middel' : 'svag'}" title="Strømlignings vurdering af lovlydighed, markedsføring og gennemsigtighed, 0 til 100">${x.score}</span>`);
+  dele.push(`<a href="${trustpilotLink(x.firma)}" target="_blank" rel="noopener">Trustpilot</a>`);
+  dele.push(`<a href="${klagerLink(x.firma)}" target="_blank" rel="noopener">Klager og domme</a>`);
+  return dele.join(' ');
+}
+function faktorTekst(x) {
+  const r = (x.faktorer || []).filter(f => f && f.reason).map(f => `${f.name || f.shortName}: ${f.reason}`);
+  return r.length ? `<span class="advarsel">${esc(r.join('. '))}</span>` : '';
+}
+
+function skiftBoks(x, solceller) {
+  const tlf = x.kontakt?.phone ? ` eller ring på <a href="tel:${esc(x.kontakt.phone.replace(/\s/g, ''))}">${esc(x.kontakt.phone)}</a>` : '';
+  return `<div class="skift">
+    <h3>Sådan skifter du til ${esc(x.firma)}</h3>
+    <p><a class="knap" href="${esc(x.link || '#')}" target="_blank" rel="noopener">Gå til ${esc(x.firma)}s aftale "${esc(x.produkt)}"</a></p>
+    <ol class="tjekliste">
+      <li>Bestil aftalen på deres hjemmeside${tlf}. Det tager typisk 5 minutter.</li>
+      <li>Hav din adresse og dit målepunkt-ID klar. Målepunkt-ID er 18 cifre, der starter med 57, og står på din elregning og på eloverblik.dk.</li>
+      <li>Du skal ikke selv opsige din gamle aftale. Det nye selskab klarer skiftet og giver dig besked om startdatoen.</li>
+      <li>Tjek først, om din nuværende aftale har binding eller opsigelsesvarsel. Aftaler med variabel pris må ikke have binding.</li>
+      ${solceller ? '<li>Du har solceller: spørg, om de også køber din overskudsstrøm, og til hvilken pris. Se tabellen over salg længere nede.</li>' : ''}
+    </ol>
+    <p class="lille">Før du skifter: ${omdoemme(x)} ${faktorTekst(x)}</p>
+  </div>`;
+}
+
+const MDR = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+
+// Søjler pr. måned: nuværende aftale mod den billigste
+function maanedsGraf(maaneder) {
+  if (!maaneder.length) return '';
+  const max = Math.max(...maaneder.flatMap(m => [m.nu, m.bedst]));
+  const B = 640, H = 200, bund = 170, bredde = B / maaneder.length;
+  const sojle = (v, x, kl) => { const h = Math.max(1, (v / max) * 150); return `<rect class="${kl}" x="${x}" y="${bund - h}" width="${bredde * 0.32}" height="${h}" rx="3"><title>${kr(v)}</title></rect>`; };
+  const g = maaneder.map((m, i) => {
+    const x0 = i * bredde + bredde * 0.16;
+    return sojle(m.nu, x0, 'nu') + sojle(m.bedst, x0 + bredde * 0.34, 'bedst') +
+      `<text x="${i * bredde + bredde / 2}" y="${bund + 18}">${m.navn}</text>`;
+  }).join('');
+  return `<figure class="graf"><svg viewBox="0 0 ${B} ${H}" role="img" aria-label="Pris pr. måned med din nuværende aftale og den billigste">${g}
+    <line x1="0" x2="${B}" y1="${bund}" y2="${bund}" class="akse"/></svg>
+    <figcaption><span class="prik nu"></span> Din nuværende aftale <span class="prik bedst"></span> Billigste aftale</figcaption></figure>`;
+}
+
 // ---------- Trin 5: resultat ----------
 
 async function beregn() {
@@ -479,8 +532,39 @@ function visResultat(res, g, valg, priser, mangler, salg) {
       ${mangler.length ? `Der manglede priser for ${esc(mangler.join(', '))}.` : ''}</p>
   </div>`);
 
+  if (!nuRes || skalSkifte) html.push(skiftBoks(bedst, g.produktion.length > 0 || $('#h_sol').checked));
+
+  if (nuRes && skalSkifte) {
+    // Måned for måned
+    const pr = new Map();
+    for (const r of g.forbrug) { const k = maanedNoegle(r.t); if (!pr.has(k)) pr.set(k, []); pr.get(k).push(r); }
+    const bedstF = firmaer().find(f => f.slug === bedst.firmaSlug), bedstP = bedstF?.products.find(p => p.id === bedst.produktId);
+    const aarstal = new Set([...pr.keys()].map(k => k.slice(0, 4)));
+    const mdr = [...pr.entries()].sort().map(([k, rk]) => ({
+      navn: MDR[+k.slice(5) - 1] + (aarstal.size > 1 ? ' ' + k.slice(2, 4) : ''), nu: beregnProdukt(nu.f, nu.p, rk, priser, valg).ialt, bedst: beregnProdukt(bedstF, bedstP, rk, priser, valg).ialt
+    })).filter(m => m.nu > 0);
+    html.push(`<h3>Dit forbrug, måned for måned</h3>
+      <p class="lille">Hvad hver måned ville have kostet med din nuværende aftale og med ${esc(bedst.firma)}, alt inklusive.</p>${maanedsGraf(mdr)}`);
+    // Regning for regning
+    const fakt = gyldigeFakturaer();
+    if (fakt.length) {
+      const rk = fakt.map(f => {
+        const egne = g.kilde === 'timedata' ? g.forbrug.filter(x => x.t >= f.a && x.t < f.b) : [];
+        const del = egne.length ? egne : (f.kwh > 0 ? syntetiskForbrug(f.a, f.b, f.kwh) : []);
+        if (!del.length) return '';
+        const hosBedst = beregnProdukt(bedstF, bedstP, del, priser, valg).ialt;
+        return `<tr><td>${esc(f.fra)} til ${esc(f.til)}</td><td class="tal">${f.total ? kr2(f.total) : '-'}</td><td class="tal">${kr2(hosBedst)}</td>
+          <td class="tal sparet-tal">${f.total ? kr2(f.total - hosBedst) : '-'}</td></tr>`;
+      }).join('');
+      if (rk) html.push(`<h3>Dine regninger, hvis du havde haft ${esc(bedst.firma)}</h3><div class="tabel"><table><thead><tr><th>Periode</th>
+        <th class="tal">Du betalte</th><th class="tal">Hos ${esc(bedst.firma)}</th><th class="tal">Forskel</th></tr></thead><tbody>${rk}</tbody></table></div>
+        <p class="lille">Regningens beløb kan rumme andet end strøm, fx betaling for solcellestrøm eller acontoregulering.</p>`);
+    }
+  }
+
+  html.push(`<h3>Alle aftaler for dit forbrug</h3>`);
   html.push(`<div class="tabel"><table class="resultat-tabel" id="resTabel"><thead><tr><th>#</th><th>Elselskab og aftale</th><th class="tal">Pr. år</th><th class="tal">Mere end billigste</th>
-    <th class="tal">Tillæg</th><th class="tal">Abonnement</th><th class="tal">Gebyr</th><th>Bemærk</th></tr></thead><tbody>`);
+    <th class="tal">Tillæg</th><th class="tal">Abonnement</th><th class="tal">Gebyr</th><th>Omdømme og bemærk</th></tr></thead><tbody>`);
   const vis = r.slice(0, 25);
   if (nuRes && !vis.some(x => x.produktId === nuRes.produktId)) vis.push(nuRes);
   for (const [i, x] of vis.entries()) {
@@ -499,7 +583,7 @@ function visResultat(res, g, valg, priser, mangler, salg) {
       <td class="tal">${oere(x.snitTillaeg * 1.25)}/kWh</td>
       <td class="tal">${kr2(x.abonnementMd * 1.25)}/md</td>
       <td class="tal">${kr2(x.gebyrMd * 1.25)}/md</td>
-      <td class="lille">${noter.join(', ')}</td></tr>`);
+      <td class="lille">${omdoemme(x)}${noter.length ? '<br>' + noter.join(', ') : ''}${faktorTekst(x) ? '<br>' + faktorTekst(x) : ''}</td></tr>`);
   }
   html.push(`</tbody></table></div>${vis.length > 10 ? '<p class="vis-alle"><button class="tekstknap" id="visAlle">Vis de 25 billigste</button></p>' : ''}<p class="lille">Tillæg er selskabets pris oven i spotprisen, i gennemsnit for dit forbrug. Tillæg, abonnement og gebyr er med moms.
     Det, der adskiller aftalerne, er tillæg, abonnement og gebyrer. Spotpris, transport og afgift er ens for alle.</p>`);

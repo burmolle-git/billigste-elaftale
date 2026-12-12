@@ -1,7 +1,7 @@
 // Læsning af elregninger (PDF-tekst) og timedata fra Eloverblik (xlsx/csv).
 // Alt sker i browseren. Intet sendes nogen steder hen.
 
-import { fraLokal, tilTimer } from './calc.js';
+import { fraLokal, tilTimer } from './calc.js?v=6';
 
 // ---------- Tal og datoer ----------
 
@@ -59,7 +59,11 @@ export function laesMaaledata(rows) {
   const cFra = kol(/fra|start|from/);
   const cMgd = kol(/mængde|maengde|quantity|antal|værdi/) >= 0 ? kol(/mængde|maengde|quantity|antal|værdi/) : kol(/kwh/);
   const cMp = kol(/målepunkt|maalepunkt|metering|mp.?id/);
-  const cType = kol(/^type|typeofmp|målepunktstype/);
+  // Målepunktets art: Eloverblik har både en kode (E17 forbrug, E18 produktion, D0x tekniske)
+  // og en tekst. Kolonnen "Type" rummer kun "Tidsserie" og bruges sidst.
+  const cKode = kol(/målepunktstype_kode|typeofmp|kode/);
+  const cArt = kol(/^målepunktstype$/);
+  const cType = cKode >= 0 ? cKode : cArt >= 0 ? cArt : kol(/^type/);
   const cEnh = kol(/enhed|unit/);
   const grupper = new Map();
   for (const r of rows.slice(hi + 1)) {
@@ -69,14 +73,16 @@ export function laesMaaledata(rows) {
     if (!isFinite(t) || !isFinite(kwh)) continue;
     if (cEnh >= 0 && r[cEnh] && !/kwh/i.test(String(r[cEnh]))) continue;
     const id = cMp >= 0 ? String(r[cMp] ?? '').trim() : 'målepunkt';
-    const type = cType >= 0 ? String(r[cType] ?? '').trim() : '';
+    const type = [cKode, cArt, cType].filter((c, i, a) => c >= 0 && a.indexOf(c) === i).map(c => String(r[c] ?? '').trim()).join(' ');
     if (!grupper.has(id)) grupper.set(id, { id, type, raekker: [] });
     grupper.get(id).raekker.push({ t, kwh });
   }
   const ud = [...grupper.values()].map(g => ({
     ...g,
     raekker: tilTimer(g.raekker),
-    produktion: /prod|d01|e18|overskud|udveksling.*ud/i.test(g.type)
+    produktion: /\bE18\b|produktionsmålepunkt|overskud/i.test(g.type),
+    // Tekniske målepunkter (D-koder, fx D06 "Leveret til net" og D07 "Forbrugt fra net") tælles ikke med
+    ingen: /\bD\d\d\b|leveret til net|forbrugt fra net/i.test(g.type)
   }));
   if (!ud.length) throw new Error('Filen havde ingen rækker med tidspunkt og forbrug.');
   return ud;

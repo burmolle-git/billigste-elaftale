@@ -107,4 +107,15 @@ t('introtilbud sorteres fra, og tillæg pr. prisområde bruges', () => {
   assert.ok(Math.abs(tillaegProfil(p, undefined, 'DK2')[0] - 0.07) < 1e-9);
 });
 
+t('Eloverblik 2026: E17 forbrug, E18 produktion, D06/D07 tekniske', () => {
+  const rows = [['MålepunktsID', 'Fra_dato', 'Til_dato', 'Mængde', 'Måleenhed', 'Kvalitet', 'Type', 'Målepunktstype_Kode', 'Målepunktstype'],
+    ['1', 46003, 46003.0417, 0.196, 'KWH', 'Målt', 'Tidsserie', 'E17', 'Forbrugsmålepunkt'],
+    ['2', 46003, 46003.0417, 0.5, 'KWH', 'Målt', 'Tidsserie', 'E18', 'Produktionsmålepunkt'],
+    ['3', 46003, 46003.0417, 0.5, 'KWH', 'Målt', 'Tidsserie', 'D06', 'Leveret til net'],
+    ['4', 46003, 46003.0417, 0.2, 'KWH', 'Målt', 'Tidsserie', 'D07', 'Forbrugt fra net']];
+  const mp = laesMaaledata(rows);
+  assert.deepEqual(mp.map(m => [m.produktion, !!m.ingen]), [[false, false], [true, false], [false, true], [false, true]]);
+  assert.equal(new Date(mp[0].raekker[0].t * 1000).toISOString(), '2025-12-11T23:00:00.000Z');
+});
+
 console.log(`\n${ok} test bestået`);
