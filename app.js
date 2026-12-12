@@ -1,6 +1,6 @@
 // Billigste elaftale: guiden i fem trin. Alt regnes i browseren.
-import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar } from './calc.js?v=6';
-import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=6';
+import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar } from './calc.js?v=7';
+import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=7';
 
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
 const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
@@ -105,15 +105,20 @@ async function start() {
 
   // Navigation
   $$('[data-gaa]').forEach(b => b.addEventListener('click', () => gaaTil(+b.dataset.gaa)));
-  $$('[data-naeste]').forEach(b => b.addEventListener('click', () => gaaTil(S.trin + 1)));
+  $$('[data-naeste]').forEach(b => b.addEventListener('click', () => gaaTil(S.trin + 1, true)));
   $$('[data-tilbage]').forEach(b => b.addEventListener('click', () => gaaTil(S.trin - 1)));
   gaaTil(1);
   visStatus();
 }
 
-function gaaTil(n) {
+function gaaTil(n, fraKnap = false) {
   n = Math.max(1, Math.min(5, n));
   if (n > 1 && !omraade()) { visFejl(1, 'Vælg først, om du bor i Vest- eller Østdanmark.'); n = 1; }
+  if (fraKnap && n === 4 && S.trin === 3 && !harForbrug() && !S.fakturaer.length) {
+    visFejl(3, 'Træk filen fra Eloverblik ind, eller skriv dit årsforbrug under "Jeg kan ikke komme ind på Eloverblik". Har du kun elregninger, så klik på 4 i rækken øverst.');
+    return;
+  }
+  $$('.fejlbesked').forEach(e => e.remove());
   S.trin = n;
   $$('.trin').forEach(s => { s.hidden = +s.dataset.trin !== n; });
   $$('[data-gaa]').forEach(b => {
@@ -122,10 +127,15 @@ function gaaTil(n) {
     if (+b.dataset.gaa === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
   });
   document.documentElement.style.setProperty('--frem', (n - 1) / 4);
+  $('#forberedelse').hidden = n !== 1;
   $('#trintaeller').textContent = `Trin ${n} af 5`;
   if (n === 4) kontrol();
   if (n === 5) beregn();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function harForbrug() {
+  return S.maalepunkter.some(m => !m.fejl && !m.ingen && !m.produktion) || tal($('#aarsforbrug').value) > 0;
 }
 
 function visFejl(trin, tekst) {
@@ -263,6 +273,8 @@ function visForbrug() {
         <option value="produktion" ${m.produktion ? 'selected' : ''}>strøm, jeg sælger (solceller)</option>
         <option value="ingen" ${m.ingen ? 'selected' : ''}>ikke med</option></select></label></div>`;
   });
+  const pdf = S.fakturaer.filter(f => !f.fejl).length;
+  if (pdf) ud.push(`<p class="lille">Du har også lagt ${pdf} elregning${pdf > 1 ? 'er' : ''} ind. ${pdf > 1 ? 'Dem' : 'Den'} tjekker jeg i trin 4.</p>`);
   $('#forbrugListe').innerHTML = ud.join('');
   $$('#forbrugListe [data-mp]').forEach(el => el.addEventListener('change', () => {
     const m = S.maalepunkter[+el.dataset.mp]; m.produktion = el.value === 'produktion'; m.ingen = el.value === 'ingen';
@@ -392,7 +404,7 @@ async function kontrol() {
   if (!nu) html.push('<p class="advarsel">Jeg kunne ikke se, hvilken aftale regningen er for. Vælg den i listen ovenfor, så kan jeg regne efter.</p>');
   const net = $('#net').value;
   const g = S.maalepunkter.some(m => !m.fejl && !m.ingen && !m.produktion) ? saml(S.maalepunkter.filter(m => !m.fejl && !m.ingen && !m.produktion)) : [];
-  const rk = [];
+  const rk = []; const domme = [];
   for (const [i, f] of fakt.entries()) {
     const egne = g.filter(x => x.t >= f.a && x.t < f.b);
     const kwhData = egne.reduce((s, x) => s + x.kwh, 0);
@@ -405,6 +417,7 @@ async function kontrol() {
     }
     const afv = beregnet != null && f.total > 0 ? (beregnet - f.total) / f.total : null;
     const kwhAfv = egne.length && f.kwh > 0 ? Math.abs(kwhData - f.kwh) / f.kwh : null;
+    if (afv != null) domme.push(Math.abs(afv) <= 0.03);
     let dom = '<span class="lille">Kan ikke tjekkes endnu</span>';
     if (afv != null) dom = Math.abs(afv) <= 0.03 ? '<span class="ok">Passer</span>'
       : Math.abs(afv) <= 0.08 ? '<span class="advarsel">Tæt på</span>' : '<span class="fejl">Afviger</span>';
@@ -415,6 +428,12 @@ async function kontrol() {
       <td class="tal">${beregnet != null ? kr2(beregnet) : '-'}</td>
       <td>${dom}<br><span class="lille">${esc(grundlag)}</span></td></tr>`);
   }
+  if (domme.length && domme.every(Boolean)) html.push(`<div class="samlet god">Alle regninger passer. Du kan stole på sammenligningen. Klik "Vis mit resultat".</div>`);
+  else if (domme.some(d => !d)) html.push(`<div class="samlet daarlig">Mindst én regning passer ikke. Prøv dette:
+    <ol><li>Tjek beløbet i kolonnen "Regningens beløb". Jeg kan have læst det forkert. Ret det, hvis det ikke er beløbet for strøm på regningen.</li>
+    <li>Tjek, at "Din nuværende aftale" ovenfor er den rigtige.</li>
+    <li>Tjek netabonnementet. Står det ikke på regningen, så prøv at lade feltet være tomt.</li>
+    <li>Passer det stadig ikke, så tag et skærmbillede af denne side, og send det til den, der har delt siden med dig. Du kan sagtens gå videre til resultatet imens.</li></ol></div>`);
   if (rk.length) html.push(`<div class="tabel"><table class="kontrol"><thead><tr><th>Regning</th><th class="tal">Forbrug</th><th class="tal">Regningens beløb</th>
     <th class="tal">Mit beløb</th><th>Passer det?</th></tr></thead><tbody>${rk.join('')}</tbody></table></div>
     <p class="lille">"Passer" betyder, at jeg rammer inden for 3 %. Ret regningens beløb, hvis jeg har læst det forkert.

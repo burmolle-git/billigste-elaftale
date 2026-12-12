@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -40,6 +40,18 @@
     <button data-gaa="5"><span class="mast">5</span><span class="navn">Resultat</span></button>
   </nav>
   <p class="trintaeller" id="trintaeller" aria-live="polite">Trin 1 af 5</p>
+
+  <aside class="forberedelse" id="forberedelse" aria-label="Det skal du bruge">
+    <h2>Det skal du bruge</h2>
+    <ul>
+      <li><b>En computer.</b> Det kan lade sig gøre på telefonen, men det er nemmere at hente og trække filer på en computer.</li>
+      <li><b>MitID</b> til at logge ind på eloverblik.dk og hente dit forbrug.</li>
+      <li><b>2 eller 3 af dine seneste elregninger som PDF.</b> Dem finder du i netbanken eller hos dit elselskab. Har du dem ikke, kan du springe det trin over.</li>
+      <li><b>Cirka 10 minutter.</b></li>
+    </ul>
+    <p class="lille">Jo mere du giver mig, jo mere præcist bliver svaret. Med timedata fra Eloverblik regner jeg på dit rigtige forbrug. Uden dem må jeg gætte, og så er svaret et skøn.
+      Siden husker dine valg, men ikke dine filer. Lukker du siden, skal filerne trækkes ind igen.</p>
+  </aside>
 
   <!-- TRIN 1 -->
   <section class="trin" data-trin="1">
@@ -173,12 +185,17 @@
       <label class="felt"><span>Din nuværende aftale</span><select id="nuvaerende"></select></label>
       <label class="felt"><span>Netabonnement pr. måned, uden moms</span><input id="netabo" inputmode="decimal" placeholder="fx 45,53"></label>
     </div>
+    <details class="hjaelp"><summary>Jeg ved ikke, hvad min aftale hedder</summary>
+      <p>Navnet står på regningen, tit øverst eller ved linjen med strømprisen, fx "SpotEL", "El til børspris + 6 øre/kWh" eller "Flex". Du kan også finde det på elselskabets hjemmeside, når du er logget ind.
+        Kan du ikke finde den på listen, så lad feltet stå på "Ved ikke". Så kan jeg stadig finde den billigste aftale, men ikke regne regningerne efter.</p>
+    </details>
     <details class="hjaelp"><summary>Hvad er netabonnementet?</summary>
       <p>De faste beløb til netselskabet og Energinet, fx "Net abo C" og "TSO abonnement" på regningen. De er ens hos alle elselskaber og ændrer ikke, hvilken aftale der er billigst. Jeg læser dem selv fra regningen, hvis de står der.</p>
     </details>
     <div id="kontrol" aria-live="polite"></div>
     <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="knap" data-naeste>Vis mit resultat</button>
       <button class="tekstknap" data-naeste>Spring over</button></p>
+    <p class="lille">Springer du over, får du stadig resultatet. Du ved bare ikke, om beregningen passer med dine regninger.</p>
   </section>
 
   <!-- TRIN 5 -->
@@ -210,6 +227,6 @@
       Beregningen er vejledende og bruger selskabernes priser i dag. Tjek altid aftalen hos selskabet, før du skifter.</p>
   </footer>
 </main>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

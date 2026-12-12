@@ -1,7 +1,7 @@
 // Læsning af elregninger (PDF-tekst) og timedata fra Eloverblik (xlsx/csv).
 // Alt sker i browseren. Intet sendes nogen steder hen.
 
-import { fraLokal, tilTimer } from './calc.js?v=6';
+import { fraLokal, tilTimer } from './calc.js?v=7';
 
 // ---------- Tal og datoer ----------
 
@@ -52,7 +52,7 @@ export function laesMaaledata(rows) {
     // Ingen genkendelige overskrifter: brug Eloverbliks faste rækkefølge
     // (A målepunkt, B start, C slut, D mængde) fra første række med et tidspunkt.
     hi = rows.findIndex(r => r && isFinite(tidspunkt(r[1])) && isFinite(tal(r[3]))) - 1;
-    if (hi < -1) throw new Error('Kunne ikke finde tidspunkter og forbrug i filen. Er det filen fra Eloverblik (Måledata)?');
+    if (hi < -1) throw new Error('Jeg kan ikke finde forbrug time for time i filen. Er det filen fra Eloverblik, hentet som Forbrug/produktion med tidsopløsning Time?');
     hd = ['målepunkt', 'fra', 'til', 'mængde'];
   }
   const kol = re => hd.findIndex(h => re.test(h));
@@ -84,7 +84,7 @@ export function laesMaaledata(rows) {
     // Tekniske målepunkter (D-koder, fx D06 "Leveret til net" og D07 "Forbrugt fra net") tælles ikke med
     ingen: /\bD\d\d\b|leveret til net|forbrugt fra net/i.test(g.type)
   }));
-  if (!ud.length) throw new Error('Filen havde ingen rækker med tidspunkt og forbrug.');
+  if (!ud.length) throw new Error('Filen har ingen rækker med tidspunkt og forbrug. Hent den igen fra Eloverblik med tidsopløsning Time.');
   return ud;
 }
 
