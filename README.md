@@ -22,7 +22,7 @@ Introtilbud, aftaler med binding, fastpris og selskaber, Strømligning fraråder
 
 ## Statistik
 
-`statistik.js` sender anonym statistik til Umami Cloud (EU): trin, tid pr. trin, klik og fejl. Ingen filer, tal eller beløb. Uden samtykke gemmes intet i browseren; med samtykke gemmes et tilfældigt ID, så genbesøg kan ses. Sæt `UMAMI_ID` i `statistik.js`; står den tom, er statistikken slået fra. Kun ejeren af Umami-kontoen kan se oversigten.
+`statistik.js` sender anonym statistik til Umami Cloud (EU): trin, tid pr. trin, klik og fejl. Ingen filer, tal eller beløb. Uden samtykke gemmes intet i browseren; med samtykke gemmes et tilfældigt ID, så genbesøg kan ses. `UMAMI_ID` står i `statistik.js`; står den tom, er statistikken slået fra. Der tælles kun på burmolle-git.github.io, ikke ved lokale test. Kun ejeren af Umami-kontoen kan se oversigten.
 
 ## Data
 

@@ -8,7 +8,7 @@
 //
 // Sæt UMAMI_ID (og evt. UMAMI_SRC) fra Umami-oversigten. Står den tom, er statistikken slået fra.
 
-export const UMAMI_ID = '';
+export const UMAMI_ID = '4ebf214f-a9e2-4442-86a5-3fc75dc4d86b';
 export const UMAMI_SRC = 'https://cloud.umami.is/script.js';
 
 const NOEGLE_VALG = 'elaftale.statistik';   // 'ja' eller 'nej' (selve valget er nødvendigt at huske)
@@ -54,6 +54,7 @@ export function start() {
   s.dataset.autoTrack = 'false';
   s.dataset.excludeSearch = 'true';
   s.dataset.excludeHash = 'true';
+  s.dataset.domains = 'burmolle-git.github.io';
   s.dataset.beforeSend = '__elaftaleFoerSend';
   s.onload = () => { klar = true; identificer(); while (kø.length) send(kø.shift()); };
   document.head.appendChild(s);
