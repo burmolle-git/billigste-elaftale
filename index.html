@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -44,10 +44,9 @@
   <aside class="forberedelse" id="forberedelse" aria-label="Det skal du bruge">
     <h2>Det skal du bruge</h2>
     <ul>
-      <li><b>En computer.</b> Det kan lade sig gøre på telefonen, men det er nemmere at hente og trække filer på en computer.</li>
-      <li><b>MitID</b> til at logge ind på eloverblik.dk og hente dit forbrug.</li>
-      <li><b>2 eller 3 af dine seneste elregninger som PDF.</b> Dem finder du i netbanken eller hos dit elselskab. Har du dem ikke, kan du springe det trin over.</li>
-      <li><b>Cirka 10 minutter.</b></li>
+      <li><b>Dit årsforbrug</b>, som står på din elregning. Så får du et skøn på få minutter, også på telefonen.</li>
+      <li><b>Vil du have det præcise svar:</b> en computer og MitID, så du kan hente dit forbrug time for time på eloverblik.dk. Det tager cirka 10 minutter.</li>
+      <li><b>Gerne 2 eller 3 af dine seneste elregninger som PDF.</b> Dem finder du i netbanken eller hos dit elselskab. Har du dem ikke, kan du springe det trin over.</li>
     </ul>
     <p class="lille">Jo mere du giver mig, jo mere præcist bliver svaret. Med timedata fra Eloverblik regner jeg på dit rigtige forbrug. Uden dem må jeg gætte, og så er svaret et skøn.
       Siden husker dine valg, men ikke dine filer. Lukker du siden, skal filerne trækkes ind igen.</p>
@@ -140,8 +139,25 @@
 
   <!-- TRIN 3 -->
   <section class="trin" data-trin="3" hidden>
-    <h2>Hent dit forbrug fra Eloverblik</h2>
-    <p class="ledetekst">Eloverblik er Energinets officielle side. Her ligger dit forbrug time for time. Det tager et par minutter.</p>
+    <h2>Dit forbrug</h2>
+    <p class="ledetekst">Jeg skal vide, hvor meget strøm du bruger. Du kan hente dit præcise forbrug, eller du kan bare skrive, hvor meget du bruger om året.</p>
+    <div id="mobilRaad" class="mobil-raad" hidden>
+      <p><b>Du er på en telefon.</b> Det præcise forbrug er nemmest at hente på en computer. Send linket til dig selv, og fortsæt der. Eller tag skønnet herunder, det kan du sagtens på telefonen.</p>
+      <p><button class="knap lille-knap" id="sendLink" data-stat="send-link-til-mig-selv">Send linket til mig selv</button> <span id="sendLinkSvar" class="lille" aria-live="polite"></span></p>
+    </div>
+    <fieldset class="valg fliser to">
+      <legend class="skjult">Hvordan vil du give dit forbrug?</legend>
+      <label class="flise"><input type="radio" name="vej" value="fil">
+        <span><b>Hent mit forbrug</b><small>Fra eloverblik.dk, den officielle side med dit elforbrug. Det mest præcise svar. Kræver MitID og cirka 5 minutter, helst på en computer.</small></span></label>
+      <label class="flise"><input type="radio" name="vej" value="skoen">
+        <span><b>Skriv mit årsforbrug</b><small>Tager 1 minut. Svaret bliver et skøn.</small></span></label>
+    </fieldset>
+    <div id="vejFil" hidden>
+    <div class="forklaring">
+      <h3>Hvad er Eloverblik?</h3>
+      <p>Eloverblik.dk er den officielle side, hvor alle i Danmark kan se deres eget elforbrug. Den drives af Energinet, der står for det overordnede elnet og er ejet af staten. Tallene er de samme, som dit elselskab bruger til din regning. Du logger ind med MitID, ligesom i banken.</p>
+      <p>Denne side får ikke dit login og kan ikke se noget på Eloverblik. Du henter selv en fil og giver den til siden, og filen bliver på din egen computer.</p>
+    </div>
     <div class="to-spalter bred-venstre">
       <ol class="vejledning">
         <li><a class="knap lille-knap" data-stat="aabn-eloverblik" href="https://eloverblik.dk" target="_blank" rel="noopener">Åbn eloverblik.dk</a> i en ny fane. Klik <b>LOG PÅ</b> og derefter <b>LOG PÅ SOM PRIVAT</b>, og log ind med MitID.</li>
@@ -164,10 +180,13 @@
       </div>
     </div>
     <div id="forbrugListe" aria-live="polite"></div>
-    <details class="hjaelp"><summary>Jeg kan ikke komme ind på Eloverblik</summary>
-      <p>Så skriv dit årsforbrug. Det står på årsopgørelsen fra elselskabet. Svaret bliver et skøn, fordi jeg så må gætte på, hvornår på døgnet du bruger strømmen.</p>
-      <label class="felt"><span>Årsforbrug i kWh</span><input id="aarsforbrug" inputmode="decimal" placeholder="fx 4000"></label>
-    </details>
+      <div id="forbrugListe" aria-live="polite"></div>
+    </div>
+    <div id="vejSkoen" hidden>
+      <label class="felt"><span>Dit årsforbrug i kWh</span><input id="aarsforbrug" inputmode="decimal" placeholder="fx 4000"></label>
+      <p class="lille">Det står på årsopgørelsen eller elregningen fra dit elselskab, og ofte også i selskabets app. Er du i tvivl, så tag det tal, der står ud for "forbrug" på den seneste årsopgørelse.</p>
+      <p class="lille">Med et skøn gætter jeg på, hvornår på døgnet du bruger strømmen. Det er som regel godt nok til at finde det billigste selskab, men beløbene bliver mindre præcise, især med elbil eller solceller.</p>
+    </div>
     <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="knap" data-naeste>Videre til regningerne</button></p>
   </section>
 
@@ -234,6 +253,6 @@
     <p>Siden tæller anonymt besøg, trin og klik med Umami (servere i EU, ingen cookies). Ingen filer, tal eller beløb bliver sendt. <a href="#" id="statistikIndstil">Skift dit valg om statistik</a>.</p>
   </footer>
 </main>
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>

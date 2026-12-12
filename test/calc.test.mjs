@@ -1,7 +1,7 @@
 // Kør med: node test/calc.test.mjs
 // Produkterne er Strømlignings egne data for Gasel og Modstrøm (hentet 12-12-2026).
 import assert from 'node:assert/strict';
-import { produktStatus, tillaegProfil, beregnProdukt, sammenlign, fraLokal, lokal, timerIMaaned, syntetiskForbrug, tilTimer } from '../calc.js';
+import { produktStatus, tillaegProfil, beregnProdukt, sammenlign, fraLokal, lokal, timerIMaaned, syntetiskForbrug, tilTimer, tilNutidspriser } from '../calc.js';
 import { tal, tidspunkt, laesMaaledata, csvTilRaekker, omraadeFraPostnr } from '../parse.js';
 
 const spotel = { id: 'modstroem_spotel', name: 'SpotEL', productType: 'variable', consumptionSurcharge: 0.34115, subscriptionMonthly: 15.2, feesMonthly: 0,
@@ -118,4 +118,17 @@ t('Eloverblik 2026: E17 forbrug, E18 produktion, D06/D07 tekniske', () => {
   assert.equal(new Date(mp[0].raekker[0].t * 1000).toISOString(), '2025-12-11T23:00:00.000Z');
 });
 
+{ // Nutidspriser: elafgift fra nyeste time, tarif fra nyeste samme måned og time
+  const pr = new Map();
+  const dec25 = fraLokal(2025, 12, 15, 18), dec26 = fraLokal(2026, 12, 15, 18), jun26 = fraLokal(2026, 6, 15, 18);
+  pr.set(dec25, { spot: 1, net: 0.70, afgift: 0.72 });
+  pr.set(jun26, { spot: 0.5, net: 0.40, afgift: 0.008 });
+  pr.set(dec26, { spot: 0.9, net: 0.90, afgift: 0.008 });
+  const nu = tilNutidspriser(pr);
+  assert.equal(nu.get(dec25).afgift, 0.008);
+  assert.equal(nu.get(dec25).net, 0.90);
+  assert.equal(nu.get(dec25).spot, 1);
+  assert.equal(nu.get(jun26).net, 0.40);
+  ok++; console.log('ok nutidspriser');
+}
 console.log(`\n${ok} test bestået`);

@@ -148,6 +148,23 @@ export function produktStatus(firma, produkt, aarsforbrug, valg = {}) {
   return null;
 }
 
+// Timepriser med nutidens tariffer og elafgift. Spotprisen beholdes time for time.
+// Tariffen tages fra den nyeste måned med samme kalendermåned og samme time, så sæsontariffer følger med.
+// Elafgiften er den nyeste sats for alle timer. Bruges til resultatet, ikke til tjek af gamle regninger.
+export function tilNutidspriser(priser) {
+  const t = [...priser.keys()].sort((a, b) => a - b);
+  if (!t.length) return priser;
+  const nyeste = priser.get(t.at(-1));
+  const tarif = new Map(), tarifTime = new Map();
+  for (const ti of t) { const l = lokal(ti); tarif.set(l.m * 100 + l.h, priser.get(ti).net); tarifTime.set(l.h, priser.get(ti).net); }
+  const ud = new Map();
+  for (const ti of t) {
+    const l = lokal(ti), p = priser.get(ti);
+    ud.set(ti, { spot: p.spot, net: tarif.get(l.m * 100 + l.h) ?? tarifTime.get(l.h) ?? p.net, afgift: nyeste.afgift });
+  }
+  return ud;
+}
+
 // ---------- Selve beregningen ----------
 
 // forbrug: [{t, kwh}] i hele timer. priser: Map t -> {spot, net, afgift} (kr/kWh ekskl. moms).

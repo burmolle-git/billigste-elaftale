@@ -253,3 +253,15 @@ ol.tjekliste li { margin: 6px 0; }
 .samtykke .knapper { margin: 8px 0 0; }
 .samtykke .knap { box-shadow: none; }
 .advarsel-boks { background: #FFF1E0; border-left: 4px solid var(--orange); padding: 10px 14px; border-radius: 0 var(--r-lille) var(--r-lille) 0; margin: 10px 0; }
+
+/* Trin 3: forklaring og valg af vej */
+.forklaring { background: var(--bund); border-radius: var(--r); padding: 14px 18px; margin: 0 0 16px; }
+.forklaring h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.forklaring p { margin: 0 0 8px; }
+.forklaring p:last-child { margin: 0; }
+.mobil-raad { border-left: 4px solid var(--gul); background: var(--gul-lys); padding: 10px 14px; border-radius: 0 var(--r-lille) var(--r-lille) 0; margin: 0 0 16px; }
+.mobil-raad p { margin: 0 0 8px; }
+.fliser.to { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border: 0; padding: 0; margin: 0 0 18px; }
+@media (max-width: 640px) { .fliser.to { grid-template-columns: 1fr; } }
+.skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#vejSkoen .felt { max-width: 320px; }

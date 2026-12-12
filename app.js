@@ -1,7 +1,7 @@
 // Billigste elaftale: guiden i fem trin. Alt regnes i browseren.
-import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar } from './calc.js?v=9';
-import * as stat from './statistik.js?v=9';
-import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=9';
+import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser } from './calc.js?v=10';
+import * as stat from './statistik.js?v=10';
+import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=10';
 
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
 const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
@@ -97,7 +97,14 @@ async function start() {
   for (const inp of $$('[data-filer]')) inp.addEventListener('change', e => laesFiler([...e.target.files], inp.dataset.filer));
   $('#netabo').addEventListener('change', () => { gem('netabo', $('#netabo').value); kontrol(); });
   $('#nuvaerende').addEventListener('change', kontrol);
-  $('#aarsforbrug').addEventListener('change', visForbrug);
+  $('#aarsforbrug').addEventListener('change', () => { gem('aarsforbrug', $('#aarsforbrug').value); visForbrug(); });
+  if (gem('aarsforbrug')) $('#aarsforbrug').value = gem('aarsforbrug');
+  $$('input[name="vej"]').forEach(r => r.addEventListener('change', () => { gem('vej', r.value); visVej(); stat.haendelse('forbrug-vej', { vej: r.value, mobil: erMobil() }); }));
+  const vej = gem('vej') || (tal($('#aarsforbrug').value) > 0 ? 'skoen' : null);
+  if (vej) { const r = $(`input[name="vej"][value="${vej}"]`); if (r) r.checked = true; }
+  visVej();
+  $('#mobilRaad').hidden = !erMobil();
+  $('#sendLink').addEventListener('click', sendLink);
 
   // Trin 5
   for (const id of ['intro', 'binding', 'fastpris', 'fraraadede'])
@@ -114,13 +121,37 @@ async function start() {
   visStatus();
 }
 
+function erMobil() {
+  return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+}
+
+function visVej() {
+  const v = $('input[name="vej"]:checked')?.value;
+  $('#vejFil').hidden = v !== 'fil';
+  $('#vejSkoen').hidden = v !== 'skoen';
+}
+
+async function sendLink() {
+  const url = location.origin + location.pathname;
+  const svar = $('#sendLinkSvar');
+  try {
+    if (navigator.share) { await navigator.share({ title: 'Find din billigste elaftale', url }); svar.textContent = ''; return; }
+    await navigator.clipboard.writeText(url);
+    svar.textContent = 'Linket er kopieret. Sæt det ind i en mail eller besked til dig selv.';
+  } catch (e) {
+    if (e.name !== 'AbortError') svar.textContent = 'Skriv adressen af: ' + url;
+  }
+}
+
 const TRIN_NAVN = ['', 'Hvor bor du', 'Dit hjem', 'Dit forbrug', 'Tjek regninger', 'Resultat'];
 
 function gaaTil(n, fraKnap = false) {
   n = Math.max(1, Math.min(5, n));
   if (n > 1 && !omraade()) { visFejl(1, 'Vælg først, om du bor i Vest- eller Østdanmark.'); n = 1; }
   if (fraKnap && n === 4 && S.trin === 3 && !harForbrug() && !S.fakturaer.length) {
-    visFejl(3, 'Træk filen fra Eloverblik ind, eller skriv dit årsforbrug under "Jeg kan ikke komme ind på Eloverblik". Har du kun elregninger, så klik på 4 i rækken øverst.');
+    visFejl(3, $('input[name="vej"]:checked')?.value === 'skoen'
+      ? 'Skriv dit årsforbrug i kWh. Har du kun elregninger, så klik på 4 i rækken øverst.'
+      : 'Vælg, om du vil hente dit forbrug eller skrive dit årsforbrug. Har du kun elregninger, så klik på 4 i rækken øverst.');
     return;
   }
   $$('.fejlbesked').forEach(e => e.remove());
@@ -526,22 +557,23 @@ async function beregn() {
   $('#resultat').innerHTML = '<p>Regner ...</p>';
   const net = $('#net').value;
   const fraT = g.forbrug[0].t, tilT = g.forbrug.at(-1).t + 3600;
-  const { kort: priser, mangler } = await hentPriser(net, maanederMellem(fraT, tilT), 'priser');
-  if (!priser.size) {
+  const { kort: prisHistorik, mangler } = await hentPriser(net, maanederMellem(fraT, tilT), 'priser');
+  if (!prisHistorik.size) {
     $('#resultat').innerHTML = `<p class="fejl">Der er endnu ingen timepriser for ${esc(netselskab()?.name)}. Bed Lars om at tilføje netselskabet, så hentes de i nat.</p>`;
     return;
   }
   const valg = valgene();
+  const priser = tilNutidspriser(prisHistorik);
   const res = sammenlign(firmaer(), g.forbrug, priser, valg);
   let salg = null;
   if (g.produktion.length) {
     const { kort } = await hentPriser(net, maanederMellem(g.produktion[0].t, g.produktion.at(-1).t + 3600), 'salg');
     if (kort.size) salg = beregnSalg(firmaer(), g.produktion, kort);
   }
-  visResultat(res, g, valg, priser, mangler, salg);
+  visResultat(res, g, valg, priser, mangler, salg, prisHistorik);
 }
 
-function visResultat(res, g, valg, priser, mangler, salg) {
+function visResultat(res, g, valg, priser, mangler, salg, prisHistorik = priser) {
   const r = res.resultater;
   if (!r.length) { $('#resultat').innerHTML = '<p class="fejl">Ingen aftaler passede til filtrene.</p>'; return; }
   const timer = r[0].timerMedPris;
@@ -566,7 +598,8 @@ function visResultat(res, g, valg, priser, mangler, salg) {
       : `Vælg din nuværende aftale i trin 4, så viser jeg, hvor meget du kan spare.`}</p>
     <p>${kwhTekst(res.aarsforbrug)} om året. Prisen er med strøm, tillæg, transport, afgift, abonnementer og moms.</p>
     <p class="lille">${g.kilde === 'timedata' ? 'Regnet time for time på dit eget forbrug' : 'Skøn: regnet uden timedata, så jeg har gættet på, hvornår du bruger strømmen'},
-      fra ${esc(dato(g.forbrug[0].t))} til ${esc(dato(g.forbrug.at(-1).t))}, med elselskabernes priser i dag.
+      fra ${esc(dato(g.forbrug[0].t))} til ${esc(dato(g.forbrug.at(-1).t))}, med elselskabernes priser, nettariffer og elafgift, som de er i dag.
+      Elafgiften er nede på 1 øre pr. kWh i 2026 og 2027 og stiger igen fra 2028. Det rammer alle elselskaber ens og ændrer ikke, hvem der er billigst.
       ${timer < 300 * 24 ? `Perioden er kun ${Math.round(timer / 24)} dage og er regnet om til et år, så beløbene er usikre. Rækkefølgen er mere sikker.` : ''}
       ${mangler.length ? `Der manglede priser for ${esc(mangler.join(', '))}.` : ''}</p>
   </div>`);
@@ -591,7 +624,7 @@ function visResultat(res, g, valg, priser, mangler, salg) {
         const egne = g.kilde === 'timedata' ? g.forbrug.filter(x => x.t >= f.a && x.t < f.b) : [];
         const del = egne.length ? egne : (f.kwh > 0 ? syntetiskForbrug(f.a, f.b, f.kwh) : []);
         if (!del.length) return '';
-        const hosBedst = beregnProdukt(bedstF, bedstP, del, priser, valg).ialt;
+        const hosBedst = beregnProdukt(bedstF, bedstP, del, prisHistorik, valg).ialt; // samme afgift og tarif som på regningen
         return `<tr><td>${esc(f.fra)} til ${esc(f.til)}</td><td class="tal">${f.total ? kr2(f.total) : '-'}</td><td class="tal">${kr2(hosBedst)}</td>
           <td class="tal sparet-tal">${f.total ? kr2(f.total - hosBedst) : '-'}</td></tr>`;
       }).join('');
