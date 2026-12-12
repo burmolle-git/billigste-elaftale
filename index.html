@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Billigste elaftale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Billigste elaftale</h1>
+  <p>Upload dine elregninger eller dit timeforbrug fra Eloverblik, så regner siden ud, hvad du ville have betalt med hver elaftale på markedet.
+    Filerne bliver i din browser. Intet sendes eller gemmes.</p>
+  <p id="status" class="lille">Henter elaftaler ...</p>
+
+  <section>
+    <h2>1. Hvor bor du?</h2>
+    <label>Netselskab <select id="net"></select></label>
+    <p class="lille">Netselskabet står på elregningen ved nettariffen, eller på eloverblik.dk under dit målepunkt. Det afgør tariffer og prisområde.</p>
+  </section>
+
+  <section>
+    <h2>2. Dit forbrug</h2>
+    <div id="slip" class="slip">
+      <p><b>Træk filer hertil</b> eller <label class="knap">vælg filer<input id="filer" type="file" multiple accept=".pdf,.xlsx,.xls,.csv,.txt" hidden></label></p>
+      <p class="lille">Elregninger som PDF og timedata fra Eloverblik (Måledata, eksporteret som Excel). Timedata giver det mest præcise svar.</p>
+    </div>
+    <div id="filliste"><p class="lille">Ingen filer endnu.</p></div>
+    <label>Eller skriv dit årsforbrug <input id="aarsforbrug" inputmode="decimal" placeholder="fx 4000"> kWh</label>
+  </section>
+
+  <section>
+    <h2>3. Detaljer</h2>
+    <div class="felter">
+      <label>Din nuværende aftale <select id="nuvaerende"></select></label>
+      <label>Betalingsform <select id="betaling">
+        <option>Betalingsservice</option><option>Betalingskort</option><option>MobilePay</option>
+        <option>Bankoverførsel</option><option value="">Selskabets standard</option></select></label>
+      <label>Netabonnement (kr/md ekskl. moms) <input id="netabo" inputmode="decimal" placeholder="fx 45,53"></label>
+    </div>
+    <p class="lille">Netabonnementet (netselskabets og Energinets abonnement) er ens for alle elselskaber. Det påvirker ikke rækkefølgen, kun totalen. Det læses fra regningen, hvis det står der.</p>
+    <div class="felter">
+      <label><input type="checkbox" id="fastpris"> Medtag fastprisaftaler</label>
+      <label><input type="checkbox" id="binding"> Medtag aftaler med binding</label>
+      <label><input type="checkbox" id="fraraadede"> Medtag selskaber, Strømligning fraråder</label>
+    </div>
+  </section>
+
+  <p><button id="beregn" class="knap stor">Find billigste aftale</button> <button id="nulstil" class="knap lys">Fjern filer</button></p>
+
+  <section id="resultat" aria-live="polite"></section>
+
+  <footer class="lille">
+    <p>Priser og elaftaler fra <a href="https://stromligning.dk" target="_blank" rel="noopener">Strømligning</a>
+      (CC BY-NC 4.0), hentet hver nat. Spotpriser fra Nord Pool via Strømligning. Siden er privat og ikke-kommerciel.</p>
+    <p>Beregningen er vejledende. Tillæg, abonnementer og gebyrer er dagens. Betingelser i elselskabernes egne vilkår kan ændre prisen, fx tillæg, der afhænger af nettariffen.
+      Tjek altid aftalen hos selskabet, før du skifter.</p>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

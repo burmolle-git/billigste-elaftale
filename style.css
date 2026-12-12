@@ -1,0 +1,35 @@
+:root { --tekst: #1d2433; --svag: #5b6475; --linje: #d8dde6; --accent: #0b6e4f; --lys: #eef6f2; --adv: #9a4b00; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 18px/1.5 "Atkinson Hyperlegible", Georgia, serif; color: var(--tekst); background: #fafbfc; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 20px 60px; }
+h1 { font-size: 2rem; margin: 0 0 8px; }
+h2 { font-size: 1.25rem; margin: 0 0 10px; }
+h3 { margin-top: 28px; }
+section { background: #fff; border: 1px solid var(--linje); border-radius: 10px; padding: 18px 20px; margin: 18px 0; }
+section#resultat:empty { display: none; }
+label { display: inline-flex; gap: 8px; align-items: center; margin: 6px 16px 6px 0; flex-wrap: wrap; }
+input, select, button { font: inherit; }
+input:not([type=checkbox]), select { padding: 6px 8px; border: 1px solid var(--linje); border-radius: 6px; max-width: 100%; }
+.felter { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.lille { font-size: 0.88rem; color: var(--svag); }
+.fejl { color: #a11; }
+.advarsel { color: var(--adv); }
+.knap { display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.knap.stor { font-size: 1.1rem; padding: 12px 20px; }
+.knap.lys { background: #e4e8ee; color: var(--tekst); }
+.slip { border: 2px dashed var(--linje); border-radius: 10px; padding: 16px; text-align: center; margin-bottom: 12px; }
+.slip.over { border-color: var(--accent); background: var(--lys); }
+.fil { border-top: 1px solid var(--linje); padding: 10px 0; }
+.kort { background: var(--lys); border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; }
+.kort .stor { font-size: 1.25rem; margin-top: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--linje); vertical-align: top; }
+th { font-size: 0.85rem; color: var(--svag); }
+.tal { text-align: right; white-space: nowrap; }
+tr.nu { background: #fff6e5; }
+a { color: var(--accent); }
+footer { margin-top: 30px; }
+@media (max-width: 700px) {
+  body { font-size: 16px; }
+  table th:nth-child(5), table td:nth-child(5), table th:nth-child(7), table td:nth-child(7) { display: none; }
+}

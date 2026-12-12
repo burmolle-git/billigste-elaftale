@@ -1,0 +1,8 @@
+# Elregninger og forbrugsfiler må aldrig ende i repoet (de rummer navn, adresse og målernummer).
+*.pdf
+*.xlsx
+*.xls
+*.csv
+*.tmp
+__pycache__/
+node_modules/

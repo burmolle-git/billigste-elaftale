@@ -1,0 +1,92 @@
+// Kør med: node test/calc.test.mjs
+// Produkterne er Strømlignings egne data for Gasel og Modstrøm (hentet 12-12-2026).
+import assert from 'node:assert/strict';
+import { tillaegProfil, beregnProdukt, sammenlign, fraLokal, lokal, timerIMaaned, syntetiskForbrug, tilTimer } from '../calc.js';
+import { tal, tidspunkt, laesMaaledata, csvTilRaekker } from '../parse.js';
+
+const spotel = { id: 'modstroem_spotel', name: 'SpotEL', productType: 'variable', consumptionSurcharge: 0.34115, subscriptionMonthly: 15.2, feesMonthly: 0,
+  prices: [ { name: 'Spotpris', amount: null, variable: true, minPrice: 0, enabled: true },
+    { name: 'Tillæg til spotpris', amount: 0.045, fromHour: 0, toHour: 5, enabled: true },
+    { name: 'Tillæg til spotpris', amount: 0.18, fromHour: 6, toHour: 16, enabled: true },
+    { name: 'Tillæg til spotpris', amount: 0.6894, fromHour: 17, toHour: 20, enabled: true },
+    { name: 'Tillæg til spotpris', amount: 0.18, fromHour: 21, toHour: 23, enabled: true },
+    { name: 'Netadministrationstillæg', amount: 0.11, enabled: true } ],
+  fees: [ { name: 'Abonnement', amount: 15.2, feeType: 'subscription', frequency: 'monthly', paymentsPerYear: 12 },
+    { name: 'Betalingsservice', amount: 7.96, feeType: 'payment', frequency: 'monthly' } ] };
+const gasel6 = { id: 'gasel_borspris_6ore', name: 'El til børspris + 6 øre/kWh', productType: 'variable', consumptionSurcharge: 0.048, subscriptionMonthly: 0, feesMonthly: 6.232,
+  prices: [ { name: 'Spotpris', amount: null, variable: true, enabled: true }, { name: 'Tillæg til spotpris', amount: 0.048, enabled: true },
+    { name: 'Gebyr myndighedsbeh. Forsyningstilsynet', amount: 0.0007, enabled: true, toDate: '2025-09-30T22:00:00Z' } ],
+  fees: [ { name: 'Betalingsservice', amount: 6.232, feeType: 'payment', frequency: 'monthly', paymentsPerYear: 12 } ] };
+const nemel = { id: 'modstroem_nemel', name: 'NemEL', productType: 'variable', consumptionSurcharge: 0.0656, subscriptionMonthly: 8, feesMonthly: 0,
+  prices: [ { name: 'Spotpris', amount: null }, { name: 'Tillæg til spotpris', amount: 0.04, enabled: true }, { name: 'Skjult tillæg', amount: 0.0256, enabled: false, accepted: 'none' } ],
+  fees: [] };
+
+let ok = 0; const t = (navn, f) => { f(); ok++; console.log('ok', navn); };
+
+t('tid: dansk sommer- og vintertid', () => {
+  const a = fraLokal(2026, 8, 1, 0, 0); assert.equal(new Date(a * 1000).toISOString(), '2026-07-31T22:00:00.000Z');
+  const b = fraLokal(2026, 12, 1, 0, 0); assert.equal(new Date(b * 1000).toISOString(), '2026-11-30T23:00:00.000Z');
+  assert.deepEqual(lokal(a), { y: 2026, m: 8, d: 1, h: 0, min: 0 });
+  assert.equal(timerIMaaned('2026-08'), 744); assert.equal(timerIMaaned('2026-03'), 743); assert.equal(timerIMaaned('2026-10'), 745);
+});
+
+t('tillæg: SpotEL har form over døgnet og Strømlignings gennemsnit', () => {
+  const p = tillaegProfil(spotel);
+  const snit = p.reduce((a, b) => a + b, 0) / 24;
+  assert.ok(Math.abs(snit - 0.34115) < 1e-9);
+  assert.ok(Math.abs((p[18] - p[3]) - (0.6894 - 0.045)) < 1e-9);
+});
+
+t('tillæg: udløbet gebyr tæller ikke med i formen, skjult tillæg er med i niveauet', () => {
+  const g = tillaegProfil(gasel6); assert.ok(g.every(v => Math.abs(v - 0.048) < 1e-9));
+  const n = tillaegProfil(nemel); assert.ok(n.every(v => Math.abs(v - 0.0656) < 1e-9));
+});
+
+// Lars' Gasel-regning for august 2026: 416 kWh, snit-spot 1,1058, nettarif C 0,1069,
+// transmission 0,043, system 0,072, elafgift 0,008, net- og TSO-abonnement 29,95 + 15,58.
+// Regningen: 776,48 kr for el + 7,79 kr betalingsgebyr = 784,27 kr.
+t('beregning: genskaber Lars\' Gasel-regning for august 2026', () => {
+  const fra = fraLokal(2026, 8, 1), til = fraLokal(2026, 9, 1);
+  const forbrug = []; for (let x = fra; x < til; x += 3600) forbrug.push({ t: x, kwh: 416 / 744 });
+  const priser = new Map(forbrug.map(r => [r.t, { spot: 1.1058, net: 0.1069 + 0.043 + 0.072, afgift: 0.008 }]));
+  const r = beregnProdukt({ name: 'Gasel', slug: 'gasel' }, gasel6, forbrug, priser, { betaling: 'Betalingsservice', netabonnement: 29.95 + 15.58 });
+  assert.equal(r.timerMedPris, 744);
+  assert.ok(Math.abs(r.ialt - 784.27) < 0.15, `fik ${r.ialt}`);
+});
+
+t('sammenligning: billigste først, minPrice løfter negativ spot', () => {
+  const fra = fraLokal(2026, 5, 1), forbrug = [], priser = new Map();
+  for (let i = 0; i < 24 * 31; i++) { const x = fra + i * 3600; forbrug.push({ t: x, kwh: 0.5 });
+    priser.set(x, { spot: lokal(x).h === 13 ? -0.2 : 0.8, net: 0.2, afgift: 0.008 }); }
+  const firmaer = [{ name: 'Gasel', slug: 'gasel', products: [gasel6] }, { name: 'Modstrøm', slug: 'modstroem', products: [spotel, nemel] }];
+  const r = sammenlign(firmaer, forbrug, priser, { betaling: 'Betalingsservice' });
+  assert.deepEqual(r.resultater.map(x => x.produktId), ['gasel_borspris_6ore', 'modstroem_nemel', 'modstroem_spotel']);
+  const s = r.resultater.find(x => x.produktId === 'modstroem_spotel');
+  assert.ok(s.dele.el > 0.5 * 31 * (23 * 0.8));
+});
+
+t('tal og tidspunkter fra danske filer', () => {
+  assert.equal(tal('1.234,56'), 1234.56); assert.equal(tal('0,0480'), 0.048); assert.equal(tal('776,48 kr.'), 776.48);
+  assert.equal(new Date(tidspunkt('01-08-2026 00:00:00') * 1000).toISOString(), '2026-07-31T22:00:00.000Z');
+  assert.equal(new Date(tidspunkt('2026-08-01T00:00:00') * 1000).toISOString(), '2026-07-31T22:00:00.000Z');
+});
+
+t('Eloverblik: kvarterer bliver til timer, produktion skilles fra', () => {
+  const csv = 'Målepunkt id;Fra dato;Til dato;Mængde;Måleenhed;Kvalitet;Type\n' +
+    '571313100000000001;01-08-2026 00:00:00;01-08-2026 00:15:00;0,25;KWH;Målt;Tidsserie\n' +
+    '571313100000000001;01-08-2026 00:15:00;01-08-2026 00:30:00;0,25;KWH;Målt;Tidsserie\n' +
+    '571313100000000001;01-08-2026 01:00:00;01-08-2026 01:15:00;1,0;KWH;Målt;Tidsserie\n' +
+    '571313100000000002;01-08-2026 12:00:00;01-08-2026 13:00:00;2,5;KWH;Målt;Overskudsproduktion\n';
+  const mp = laesMaaledata(csvTilRaekker(csv));
+  assert.equal(mp.length, 2);
+  assert.deepEqual(mp[0].raekker.map(r => r.kwh), [0.5, 1]);
+  assert.equal(mp[1].produktion, true);
+});
+
+t('skøn: fakturaforbrug fordeles uden at kWh går tabt', () => {
+  const s = syntetiskForbrug(fraLokal(2026, 1, 1), fraLokal(2026, 2, 1), 364);
+  assert.equal(s.length, 744); assert.ok(Math.abs(s.reduce((a, r) => a + r.kwh, 0) - 364) < 1e-9);
+  assert.equal(tilTimer([{ t: 3600, kwh: 1 }, { t: 4500, kwh: 2 }])[0].kwh, 3);
+});
+
+console.log(`\n${ok} test bestået`);
