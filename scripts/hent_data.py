@@ -175,15 +175,18 @@ EDS_FRA = dt.datetime(2025, 10, 1, tzinfo=DK)  # datasættet starter her
 
 
 def hent_spot():
-    """Spotpriser fra Energinet. Én gang i døgnet, ét kald pr. prisområde. Kvarterer lægges sammen til timer."""
+    """Spotpriser fra Energinet. Højst én gang i døgnet pr. prisområde, ét kald pr. område.
+    Får vi 429 (for mange kald), stopper vi og prøver igen i næste kørsel. Kvarterer lægges sammen til timer."""
     status = laes("spot/status.json") or {}
-    sidst = status.get("hentet")
-    if sidst and dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(sidst) < dt.timedelta(hours=20):
-        return "spring over"
     (aar, md) = maaneder_tilbage(CFG.get("maaneder_tilbage", 13))[-1]
     fra = max(maaned_graenser(aar, md)[0], EDS_FRA)
     til = dt.datetime.now(DK) + dt.timedelta(days=2)
+    ud = []
     for omr in ("DK1", "DK2"):
+        sidst = status.get(omr)
+        if sidst and dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(sidst) < dt.timedelta(hours=20):
+            ud.append(f"{omr} er frisk")
+            continue
         params = {"start": fra.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M"),
                   "end": til.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M"),
                   "filter": json.dumps({"PriceArea": [omr]}), "columns": "TimeUTC,DayAheadPriceDKK",
@@ -202,12 +205,14 @@ def hent_spot():
         for h, vs in sorted(timer.items()):
             mk = dt.datetime.fromtimestamp(h, DK).strftime("%Y-%m")
             pr_maaned.setdefault(mk, []).append([h, round(sum(vs) / len(vs), 6)])
+        nu = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         for mk, rows in pr_maaned.items():
-            skriv(f"spot/{omr}/{mk}.json", {"rows": rows, "kilde": "Energinet, Energi Data Service (DayAheadPrices), CC BY 4.0",
-                                            "hentet": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
-        time.sleep(5)
-    skriv("spot/status.json", {"hentet": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
-    return "hentet"
+            skriv(f"spot/{omr}/{mk}.json", {"rows": rows, "kilde": "Energinet, Energi Data Service (DayAheadPrices), CC BY 4.0", "hentet": nu})
+        status[omr] = nu
+        skriv("spot/status.json", status)
+        ud.append(f"{omr} hentet ({len(timer)} timer)")
+        time.sleep(60)
+    return ", ".join(ud)
 
 
 def main():
