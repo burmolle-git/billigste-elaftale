@@ -204,16 +204,23 @@ async function hentPriser(netId, maaneder, slags) {
 async function hentLive(netId, mk, slags) {
   const [y, m] = mk.split('-').map(Number);
   const fra = new Date(fraLokal(y, m, 1) * 1000).toISOString();
-  const til = new Date(fraLokal(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) * 1000).toISOString();
+  const til = new Date((fraLokal(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - 1) * 1000).toISOString();
   const sti = slags === 'salg' ? '/prices/production' : '/prices';
-  const d = await hentJson(`${STROMLIGNING}${sti}?supplierId=${encodeURIComponent(netId)}&from=${fra}&to=${til}&aggregation=1h`);
-  return (d.prices || []).map(p => {
+  const d = await hentJson(`${STROMLIGNING}${sti}?supplierId=${encodeURIComponent(netId)}&from=${fra}&to=${til}`);
+  const timer = new Map();
+  for (const r of (d.prices || []).map(p => {
     const t = Math.floor(Date.parse(p.date) / 1000);
     if (slags === 'salg') return [t, p.price.value];
     const det = p.details || {};
     const v = x => (x && typeof x.value === 'number') ? x.value : 0;
     return [t, v(det.electricity), v(det.transmission?.systemTariff) + v(det.transmission?.netTariff) + v(det.distribution), v(det.electricityTax)];
-  });
+  })) {
+    const h = r[0] - r[0] % 3600;
+    if (!timer.has(h)) timer.set(h, []);
+    timer.get(h).push(r.slice(1));
+  }
+  return [...timer.entries()].sort((a, b) => a[0] - b[0])
+    .map(([h, vs]) => [h, ...vs[0].map((_, i) => vs.reduce((s, x) => s + x[i], 0) / vs.length)]);
 }
 
 function maanederMellem(fraT, tilT) {

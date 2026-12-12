@@ -55,7 +55,7 @@ def hent(sti, params=None):
             time.sleep(CFG.get("pause_sekunder", 2))
             return data
         except urllib.error.HTTPError as e:
-            if e.code in (401, 429) or forsoeg == 2:
+            if 400 <= e.code < 500 or forsoeg == 2:
                 raise
             time.sleep(15)
         except urllib.error.URLError:
@@ -123,22 +123,31 @@ def vaerdi(x):
 def hent_maaned(net, aar, md, slags):
     fra, til = maaned_graenser(aar, md)
     sti = "/prices/production" if slags == "salg" else "/prices"
-    d = hent(sti, {"supplierId": net, "from": iso(fra), "to": iso(til), "aggregation": "1h"})
-    rows = {}
+    # Strømligning tager intervallet, der starter på "to", med. Derfor slutter vi et
+    # sekund før månedsskiftet og lægger selv kvartererne sammen til hele timer.
+    slut = til - dt.timedelta(seconds=1)
+    d = hent(sti, {"supplierId": net, "from": iso(fra), "to": iso(slut)})
+    timer = {}
     for p in d.get("prices", []):
         t = int(dt.datetime.fromisoformat(p["date"].replace("Z", "+00:00")).timestamp())
         if t < fra.timestamp() or t >= til.timestamp():
             continue
         if slags == "salg":
-            rows[t] = [t, round(vaerdi(p.get("price")), 5)]
+            v = [vaerdi(p.get("price"))]
         else:
             det = p.get("details", {})
             tr = det.get("transmission", {}) or {}
-            rows[t] = [t, round(vaerdi(det.get("electricity")), 5),
-                       round(vaerdi(tr.get("systemTariff")) + vaerdi(tr.get("netTariff")) + vaerdi(det.get("distribution")), 5),
-                       round(vaerdi(det.get("electricityTax")), 5)]
+            v = [vaerdi(det.get("electricity")),
+                 vaerdi(tr.get("systemTariff")) + vaerdi(tr.get("netTariff")) + vaerdi(det.get("distribution")),
+                 vaerdi(det.get("electricityTax"))]
+        time_start = t - t % 3600
+        timer.setdefault(time_start, []).append(v)
+    rows = []
+    for t in sorted(timer):
+        vs = timer[t]
+        rows.append([t] + [round(sum(x[i] for x in vs) / len(vs), 5) for i in range(len(vs[0]))])
     timer_i_maaned = int((til.timestamp() - fra.timestamp()) // 3600)
-    return {"rows": [rows[k] for k in sorted(rows)],
+    return {"rows": rows,
             "komplet": til <= dt.datetime.now(DK) and len(rows) >= timer_i_maaned - 1,
             "hentet": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
 
