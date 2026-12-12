@@ -216,7 +216,17 @@ def main():
     except Exception as e:  # noqa: BLE001
         fejl.append(f"spot fra Energinet: {e}")
         print("FEJL spot fra Energinet", e, file=sys.stderr)
-    lev = hent_katalog()
+    try:
+        lev = hent_katalog()
+    except urllib.error.HTTPError as e:
+        # Strømligning afviser os (fx forkert API-nøgle eller for mange kald). 4xx forsøges ikke igen.
+        # De gamle data bliver liggende, og spotpriserne fra Energinet gemmes stadig.
+        fejl.append(f"Strømligning svarede {e.code} på elaftalerne")
+        print("FEJL Strømligning", e.code, file=sys.stderr)
+        gammel = laes("meta.json") or {}
+        gammel.update({"fejl": fejl[:20], "sidste_forsoeg": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
+        skriv("meta.json", gammel)
+        return 0
     alle = [s["id"] for s in lev if "udgået" not in s["name"].lower()]
     net_liste = alle if CFG.get("netselskaber") == "alle" else CFG.get("netselskaber", [])
     salg_liste = CFG.get("salg_netselskaber", [])
