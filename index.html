@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
     <h1>Find din billigste elaftale</h1>
     <p class="intro">Strømmen koster noget forskelligt hver time. Derfor regner jeg på dit eget forbrug, time for time, hos alle elselskaber, og viser dig, hvor du betaler mindst.</p>
     <p class="tryg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
-      Dine filer bliver på din egen computer eller telefon. Intet sendes eller gemmes.</p>
+      Dine filer, tal og beløb bliver på din egen computer eller telefon. De sendes ingen steder hen.</p>
   </div>
   <!-- Døgnkurven: elprisen er lav om natten, stiger om morgenen og topper om aftenen -->
   <svg class="kurve" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
@@ -144,7 +144,7 @@
     <p class="ledetekst">Eloverblik er Energinets officielle side. Her ligger dit forbrug time for time. Det tager et par minutter.</p>
     <div class="to-spalter bred-venstre">
       <ol class="vejledning">
-        <li><a class="knap lille-knap" href="https://eloverblik.dk" target="_blank" rel="noopener">Åbn eloverblik.dk</a> i en ny fane. Klik <b>LOG PÅ</b> og derefter <b>LOG PÅ SOM PRIVAT</b>, og log ind med MitID.</li>
+        <li><a class="knap lille-knap" data-stat="aabn-eloverblik" href="https://eloverblik.dk" target="_blank" rel="noopener">Åbn eloverblik.dk</a> i en ny fane. Klik <b>LOG PÅ</b> og derefter <b>LOG PÅ SOM PRIVAT</b>, og log ind med MitID.</li>
         <li>Du ser siden <b>Elmålere</b>. Elmåleren med det grønne mærke <b>Forbrug</b> er den, du køber strøm på. <span class="kun-sol" hidden>Med solceller er der også en med det gule mærke <b>Produktion</b>.</span></li>
         <li>Klik <b>Handlinger</b> øverst til højre, og vælg <b>Download</b>.</li>
         <li>Sæt kryds i feltet til venstre for elmåleren<span class="kun-sol" hidden>, eller klik <b>Vælg alle</b>, så begge kommer med</span>. Klik den grønne knap <b>Download</b> øverst.</li>
@@ -194,7 +194,7 @@
     </details>
     <div id="kontrol" aria-live="polite"></div>
     <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="knap" data-naeste>Vis mit resultat</button>
-      <button class="tekstknap" data-naeste>Spring over</button></p>
+      <button class="tekstknap" data-naeste data-stat="spring-over-regninger">Spring over</button></p>
     <p class="lille">Springer du over, får du stadig resultatet. Du ved bare ikke, om beregningen passer med dine regninger.</p>
   </section>
 
@@ -218,15 +218,22 @@
         <li>Tjek binding og opsigelsesvarsel på din nuværende aftale først.</li>
       </ul>
     </details>
-    <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="tekstknap" id="nulstil">Start forfra</button></p>
+    <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="tekstknap" id="nulstil" data-stat="start-forfra">Start forfra</button></p>
   </section>
+
+  <aside id="samtykke" class="samtykke" hidden aria-label="Statistik">
+    <p><b>Må jeg se, om du kommer igen?</b> Siden tæller anonymt, hvilke trin og knapper der bliver brugt, så vejledningen kan blive bedre. Ingen filer, tal eller beløb bliver sendt.
+      Siger du ja, gemmer jeg også et tilfældigt nummer i din browser, så jeg kan se, om du kommer tilbage. Det kan du altid fortryde nederst på siden.</p>
+    <p class="knapper"><button class="knap" id="samtykkeJa">Ja tak</button> <button class="knap" id="samtykkeNej">Nej tak</button></p>
+  </aside>
 
   <footer>
     <p id="status"></p>
     <p>Priser og elaftaler fra <a href="https://stromligning.dk" target="_blank" rel="noopener">Strømligning</a> (CC BY-NC 4.0), opdateret flere gange i døgnet. Spotpriser fra Nord Pool. Privat og ikke-kommerciel side.
       Beregningen er vejledende og bruger selskabernes priser i dag. Tjek altid aftalen hos selskabet, før du skifter.</p>
+    <p>Siden tæller anonymt besøg, trin og klik med Umami (servere i EU, ingen cookies). Ingen filer, tal eller beløb bliver sendt. <a href="#" id="statistikIndstil">Skift dit valg om statistik</a>.</p>
   </footer>
 </main>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>

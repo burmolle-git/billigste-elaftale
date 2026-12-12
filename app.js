@@ -1,6 +1,7 @@
 // Billigste elaftale: guiden i fem trin. Alt regnes i browseren.
-import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar } from './calc.js?v=7';
-import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=7';
+import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar } from './calc.js?v=8';
+import * as stat from './statistik.js?v=8';
+import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=8';
 
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
 const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
@@ -107,9 +108,13 @@ async function start() {
   $$('[data-gaa]').forEach(b => b.addEventListener('click', () => gaaTil(+b.dataset.gaa)));
   $$('[data-naeste]').forEach(b => b.addEventListener('click', () => gaaTil(S.trin + 1, true)));
   $$('[data-tilbage]').forEach(b => b.addEventListener('click', () => gaaTil(S.trin - 1)));
+  stat.start();
+  window.addEventListener('pagehide', () => stat.haendelse('forlod-siden', { trin: S.trin, sekunder: Math.round((Date.now() - S.trinStart) / 1000) }));
   gaaTil(1);
   visStatus();
 }
+
+const TRIN_NAVN = ['', 'Hvor bor du', 'Dit hjem', 'Dit forbrug', 'Tjek regninger', 'Resultat'];
 
 function gaaTil(n, fraKnap = false) {
   n = Math.max(1, Math.min(5, n));
@@ -119,6 +124,12 @@ function gaaTil(n, fraKnap = false) {
     return;
   }
   $$('.fejlbesked').forEach(e => e.remove());
+  if (S.trinStart && n !== S.trin) {
+    stat.haendelse('tid-paa-trin', { trin: S.trin, sekunder: Math.round((Date.now() - S.trinStart) / 1000) });
+    if (S.trin === 1) stat.haendelse('omraade', { omraade: omraade(), net: $('#net').value });
+    if (S.trin === 2) stat.haendelse('hjem', { elbil: $('#h_elbil').checked, sol: $('#h_sol').checked, batteri: $('#h_batteri').checked, elvarme: $('#h_varme').checked });
+  }
+  if (n !== S.trin || !S.trinStart) { stat.sidevisning('/trin-' + n, `Trin ${n}: ${TRIN_NAVN[n]}`); S.trinStart = Date.now(); }
   S.trin = n;
   $$('.trin').forEach(s => { s.hidden = +s.dataset.trin !== n; });
   $$('[data-gaa]').forEach(b => {
@@ -208,13 +219,16 @@ function visHjem() {
 
 async function laesFiler(filer, slags) {
   for (const fil of filer) {
+    const ext = (fil.name.match(/\.([a-z0-9]+)$/i) || [, '?'])[1].toLowerCase();
     try {
       if (/\.pdf$/i.test(fil.name)) await laesPdf(fil);
       else if (/\.(xlsx|xls)$/i.test(fil.name)) await laesXlsx(fil);
       else if (/\.(csv|txt)$/i.test(fil.name)) tilfoejMaaledata(fil.name, laesMaaledata(csvTilRaekker(await fil.text())));
       else throw new Error('Den filtype kan jeg ikke læse. Brug PDF til regninger og Excel (xlsx) eller CSV til forbrug.');
+      stat.haendelse('fil-indlaest', { felt: slags, type: ext });
     } catch (e) {
       (slags === 'faktura' ? S.fakturaer : S.maalepunkter).push({ navn: fil.name, fil: fil.name, fejl: e.message, raekker: [] });
+      stat.haendelse('fil-fejl', { felt: slags, type: ext, fejl: e.message.slice(0, 120) });
     }
   }
   $$('[data-filer]').forEach(i => { i.value = ''; });
@@ -428,6 +442,8 @@ async function kontrol() {
       <td class="tal">${beregnet != null ? kr2(beregnet) : '-'}</td>
       <td>${dom}<br><span class="lille">${esc(grundlag)}</span></td></tr>`);
   }
+  const domNoegle = domme.join(',');
+  if (domme.length && domNoegle !== S.sidsteDom) { S.sidsteDom = domNoegle; stat.haendelse('regningstjek', { passer: domme.filter(Boolean).length, afviger: domme.filter(d => !d).length }); }
   if (domme.length && domme.every(Boolean)) html.push(`<div class="samlet god">Alle regninger passer. Du kan stole på sammenligningen. Klik "Vis mit resultat".</div>`);
   else if (domme.some(d => !d)) html.push(`<div class="samlet daarlig">Mindst én regning passer ikke. Prøv dette:
     <ol><li>Tjek beløbet i kolonnen "Regningens beløb". Jeg kan have læst det forkert. Ret det, hvis det ikke er beløbet for strøm på regningen.</li>
@@ -454,8 +470,8 @@ function klagerLink(navn) {
 function omdoemme(x) {
   const dele = [];
   if (x.score != null) dele.push(`<span class="score ${x.score >= 80 ? 'god' : x.score >= 60 ? 'middel' : 'svag'}" title="Strømlignings vurdering af lovlydighed, markedsføring og gennemsigtighed, 0 til 100">${x.score}</span>`);
-  dele.push(`<a href="${trustpilotLink(x.firma)}" target="_blank" rel="noopener">Trustpilot</a>`);
-  dele.push(`<a href="${klagerLink(x.firma)}" target="_blank" rel="noopener">Klager og domme</a>`);
+  dele.push(`<a data-stat="trustpilot-klik" data-stat-info="${esc(x.firma)}" href="${trustpilotLink(x.firma)}" target="_blank" rel="noopener">Trustpilot</a>`);
+  dele.push(`<a data-stat="klager-klik" data-stat-info="${esc(x.firma)}" href="${klagerLink(x.firma)}" target="_blank" rel="noopener">Klager og domme</a>`);
   return dele.join(' ');
 }
 function faktorTekst(x) {
@@ -467,7 +483,7 @@ function skiftBoks(x, solceller) {
   const tlf = x.kontakt?.phone ? ` eller ring på <a href="tel:${esc(x.kontakt.phone.replace(/\s/g, ''))}">${esc(x.kontakt.phone)}</a>` : '';
   return `<div class="skift">
     <h3>Sådan skifter du til ${esc(x.firma)}</h3>
-    <p><a class="knap" href="${esc(x.link || '#')}" target="_blank" rel="noopener">Gå til ${esc(x.firma)}s aftale "${esc(x.produkt)}"</a></p>
+    <p><a class="knap" data-stat="skift-klik" data-stat-info="${esc(x.firma)}" href="${esc(x.link || '#')}" target="_blank" rel="noopener">Gå til ${esc(x.firma)}s aftale "${esc(x.produkt)}"</a></p>
     <ol class="tjekliste">
       <li>Bestil aftalen på deres hjemmeside${tlf}. Det tager typisk 5 minutter.</li>
       <li>Hav din adresse og dit målepunkt-ID klar. Målepunkt-ID er 18 cifre, der starter med 57, og står på din elregning og på eloverblik.dk.</li>
@@ -475,6 +491,8 @@ function skiftBoks(x, solceller) {
       <li>Tjek først, om din nuværende aftale har binding eller opsigelsesvarsel. Aftaler med variabel pris må ikke have binding.</li>
       ${solceller ? '<li>Du har solceller: spørg, om de også køber din overskudsstrøm, og til hvilken pris. Se tabellen over salg længere nede.</li>' : ''}
     </ol>
+    ${x.forud ? '<p class="advarsel-boks"><b>Du betaler forud.</b> Selskabet opkræver aconto, altså før du har brugt strømmen. Går det galt hos selskabet, er det dine penge, der står hos dem. Forbrugerrådet Tænk anbefaler aftaler, hvor du betaler bagud for dit faktiske forbrug.</p>' : ''}
+    ${solceller && !x.koeberSol ? `<p class="advarsel-boks"><b>Køber de din solcellestrøm?</b> Strømligning har ingen aftale om køb af overskudsstrøm registreret for ${esc(x.firma)}. Spørg dem, før du skifter. Ellers skal du finde en anden køber til din solcellestrøm.</p>` : ''}
     <p class="lille">Før du skifter: ${omdoemme(x)} ${faktorTekst(x)}</p>
   </div>`;
 }
@@ -533,6 +551,8 @@ function visResultat(res, g, valg, priser, mangler, salg) {
   const html = [];
 
   const besparelse = nuRes ? omregnTilAar(nuRes.ialt - bedst.ialt, timer) : null;
+  stat.haendelse('resultat-vist', { grundlag: g.kilde, nuvaerende_kendt: !!nuRes,
+    besparelse: besparelse == null ? 'ukendt' : besparelse < 100 ? 'under 100' : besparelse < 500 ? '100-500' : besparelse < 1500 ? '500-1500' : 'over 1500' });
   const skalSkifte = nuRes && besparelse >= 50;
   const stortTal = skalSkifte
     ? `<div class="stort-tal">${kr(besparelse)}<small>kan du spare om året</small></div>`
@@ -592,11 +612,12 @@ function visResultat(res, g, valg, priser, mangler, salg) {
     if (x.binding) noter.push(esc(x.binding));
     if (x.intro) noter.push('introtilbud: prisen stiger senere');
     if (x.oprettelse) noter.push(x.oprettelse < 0 ? `velkomstbonus ${kr(-x.oprettelse)}` : `oprettelse ${kr(x.oprettelse)}`);
+    if (x.forud) noter.push('betaling forud (aconto)');
     if (x.fraraadet) noter.push(`<span class="advarsel">Strømligning fraråder${x.fraraadetGrund ? ': ' + esc(x.fraraadetGrund) : ''}</span>`);
     const er = nuRes && x.produktId === nuRes.produktId;
     const plads = r.indexOf(x) >= 0 ? r.indexOf(x) + 1 : r.findIndex(y => y.produktId === x.produktId) + 1 || '-';
     html.push(`<tr class="${er ? 'nu' : ''} ${i >= 10 && !er ? 'ekstra' : ''}"><td>${plads}</td>
-      <td><a href="${esc(x.link || '#')}" target="_blank" rel="noopener">${esc(x.firma)}</a><br><span class="lille">${esc(x.produkt)}${er ? ' <b>(din nuværende)</b>' : ''}</span></td>
+      <td><a data-stat="selskab-klik" data-stat-info="${esc(x.firma)}" href="${esc(x.link || '#')}" target="_blank" rel="noopener">${esc(x.firma)}</a><br><span class="lille">${esc(x.produkt)}${er ? ' <b>(din nuværende)</b>' : ''}</span></td>
       <td class="tal">${kr(omregnTilAar(x.ialt, timer))}</td>
       <td class="tal">${x.ialt - bedst.ialt < 0.5 ? '' : '+' + kr(omregnTilAar(x.ialt - bedst.ialt, timer))}</td>
       <td class="tal">${oere(x.snitTillaeg * 1.25)}/kWh</td>
@@ -604,7 +625,7 @@ function visResultat(res, g, valg, priser, mangler, salg) {
       <td class="tal">${kr2(x.gebyrMd * 1.25)}/md</td>
       <td class="lille">${omdoemme(x)}${noter.length ? '<br>' + noter.join(', ') : ''}${faktorTekst(x) ? '<br>' + faktorTekst(x) : ''}</td></tr>`);
   }
-  html.push(`</tbody></table></div>${vis.length > 10 ? '<p class="vis-alle"><button class="tekstknap" id="visAlle">Vis de 25 billigste</button></p>' : ''}<p class="lille">Tillæg er selskabets pris oven i spotprisen, i gennemsnit for dit forbrug. Tillæg, abonnement og gebyr er med moms.
+  html.push(`</tbody></table></div>${vis.length > 10 ? '<p class="vis-alle"><button class="tekstknap" id="visAlle" data-stat="vis-alle-aftaler">Vis de 25 billigste</button></p>' : ''}<p class="lille">Tillæg er selskabets pris oven i spotprisen, i gennemsnit for dit forbrug. Tillæg, abonnement og gebyr er med moms.
     Det, der adskiller aftalerne, er tillæg, abonnement og gebyrer. Spotpris, transport og afgift er ens for alle.</p>`);
 
   if (salg && salg.length) {

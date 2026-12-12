@@ -20,6 +20,10 @@ For hver time: (spotpris + selskabets tillæg i den time + nettarif + Energinets
 
 Introtilbud, aftaler med binding, fastpris og selskaber, Strømligning fraråder, er skjult som standard og kan slås til.
 
+## Statistik
+
+`statistik.js` sender anonym statistik til Umami Cloud (EU): trin, tid pr. trin, klik og fejl. Ingen filer, tal eller beløb. Uden samtykke gemmes intet i browseren; med samtykke gemmes et tilfældigt ID, så genbesøg kan ses. Sæt `UMAMI_ID` i `statistik.js`; står den tom, er statistikken slået fra. Kun ejeren af Umami-kontoen kan se oversigten.
+
 ## Data
 
 Elaftaler, tillæg, gebyrer og timepriser kommer fra [Strømligning](https://stromligning.dk) og bruges efter deres licens, CC BY-NC 4.0: kun ikke-kommercielt og med kildeangivelse.

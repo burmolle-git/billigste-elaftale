@@ -194,6 +194,7 @@ export function beregnProdukt(firma, produkt, forbrug, priser, valg = {}) {
     oprettelse: produkt.creationFee ?? null,
     fraraadet: !!firma.avoid, fraraadetGrund: firma.avoidReason || '',
     score: firma.complianceScore ?? null,
+    forud: produkt.paymentType === 'advance', koeberSol: !!firma.surplusProduction,
     kontakt: firma.kontakt || null, faktorer: firma.factors || [], certificeret: !!firma.certified,
     maaneder
   };

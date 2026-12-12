@@ -1,0 +1,75 @@
+// Anonym statistik med Umami (EU). Kun Lars kan se oversigten på cloud.umami.is.
+//
+// To lag:
+// 1. Alle: anonym optælling af trin, klik og tid. Intet gemmes i browseren, og
+//    ingen filer, tal eller beløb sendes. Umami bruger ingen cookies.
+// 2. Kun med samtykke: et tilfældigt ID gemmes i browseren, så det kan ses, om
+//    man kommer igen. Ja og Nej er lige store knapper, og valget kan ændres nederst på siden.
+//
+// Sæt UMAMI_ID (og evt. UMAMI_SRC) fra Umami-oversigten. Står den tom, er statistikken slået fra.
+
+export const UMAMI_ID = '';
+export const UMAMI_SRC = 'https://cloud.umami.is/script.js';
+
+const NOEGLE_VALG = 'elaftale.statistik';   // 'ja' eller 'nej' (selve valget er nødvendigt at huske)
+const NOEGLE_ID = 'elaftale.besoegende';    // tilfældigt ID, kun ved 'ja'
+
+let klar = false;
+const kø = [];
+
+function gem(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { return null; } }
+
+export function valg() { return gem(NOEGLE_VALG); }
+
+function send(fn) { if (klar && window.umami) { try { fn(window.umami); } catch { /* statistik må aldrig ødelægge siden */ } } else kø.push(fn); }
+
+export function sidevisning(sti, titel) { send(u => u.track(p => ({ ...p, url: sti, title: titel }))); }
+export function haendelse(navn, data) { send(u => (data ? u.track(navn, data) : u.track(navn))); }
+
+function identificer() {
+  if (valg() !== 'ja') return;
+  let id = gem(NOEGLE_ID);
+  if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); gem(NOEGLE_ID, id); }
+  send(u => u.identify(id));
+}
+
+export function saetValg(v) {
+  gem(NOEGLE_VALG, v);
+  if (v === 'ja') identificer(); else gem(NOEGLE_ID, null);
+  haendelse('statistik-valg', { valg: v });
+  document.getElementById('samtykke')?.setAttribute('hidden', '');
+}
+
+export function start() {
+  if (!UMAMI_ID) return;
+  // Fjern alt, der kunne være personligt, før det sendes: ingen søgeparametre, ingen hash.
+  window.__elaftaleFoerSend = (type, payload) => {
+    if (payload && payload.url) payload.url = payload.url.split(/[?#]/)[0];
+    if (payload && payload.referrer) payload.referrer = payload.referrer.split(/[?#]/)[0];
+    return payload;
+  };
+  const s = document.createElement('script');
+  s.defer = true; s.src = UMAMI_SRC;
+  s.dataset.websiteId = UMAMI_ID;
+  s.dataset.autoTrack = 'false';
+  s.dataset.excludeSearch = 'true';
+  s.dataset.excludeHash = 'true';
+  s.dataset.beforeSend = '__elaftaleFoerSend';
+  s.onload = () => { klar = true; identificer(); while (kø.length) send(kø.shift()); };
+  document.head.appendChild(s);
+
+  // Samtykkeboksen vises kun, hvis man ikke har valgt endnu
+  const boks = document.getElementById('samtykke');
+  if (boks && !valg()) boks.hidden = false;
+  document.getElementById('samtykkeJa')?.addEventListener('click', () => saetValg('ja'));
+  document.getElementById('samtykkeNej')?.addEventListener('click', () => saetValg('nej'));
+  document.getElementById('statistikIndstil')?.addEventListener('click', e => { e.preventDefault(); if (boks) boks.hidden = false; });
+
+  // Klik på alt med data-stat, fx knapper og links
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-stat]');
+    if (el) haendelse(el.dataset.stat, el.dataset.statInfo ? { info: el.dataset.statInfo } : undefined);
+    const sum = e.target.closest('details > summary');
+    if (sum && !sum.parentElement.open) haendelse('hjaelp-aabnet', { emne: sum.textContent.trim().slice(0, 80) });
+  });
+}
