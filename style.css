@@ -1,61 +1,207 @@
-:root { --tekst: #1d2433; --svag: #5b6475; --linje: #d8dde6; --accent: #0b6e4f; --lys: #eef6f2; --adv: #9a4b00; }
+/* Billigste elaftale. Ét markant element: døgnkurven og elledningen. Resten er roligt. */
+:root {
+  --blaek: #16324F;      /* tekst og mørke flader */
+  --blaek-2: #2F5D86;
+  --svag: #56677A;
+  --bund: #EEF3F6;       /* baggrund */
+  --flade: #FFFFFF;
+  --linje: #D5DEE6;
+  --gul: #F2B705;        /* strøm: fremdrift og det vigtigste tal */
+  --gul-lys: #FFF4CC;
+  --groen: #1F7A5A;      /* sparet og passer */
+  --groen-lys: #E3F2EC;
+  --roed: #B3261E;
+  --orange: #9A5B00;
+  --r-stor: 18px; --r: 12px; --r-lille: 8px;
+}
 * { box-sizing: border-box; }
-body { margin: 0; font: 18px/1.5 "Atkinson Hyperlegible", Georgia, serif; color: var(--tekst); background: #fafbfc; }
-main { max-width: 1000px; margin: 0 auto; padding: 24px 20px 60px; }
-h1 { font-size: 2rem; margin: 0 0 8px; }
-h2 { font-size: 1.25rem; margin: 0 0 10px; }
-h3 { margin-top: 28px; }
-section { background: #fff; border: 1px solid var(--linje); border-radius: 10px; padding: 18px 20px; margin: 18px 0; }
-section#resultat:empty { display: none; }
-label { display: inline-flex; gap: 8px; align-items: center; margin: 6px 16px 6px 0; flex-wrap: wrap; }
-input, select, button { font: inherit; }
-input:not([type=checkbox]), select { padding: 6px 8px; border: 1px solid var(--linje); border-radius: 6px; max-width: 100%; }
-.felter { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.lille { font-size: 0.88rem; color: var(--svag); }
-.fejl { color: #a11; }
-.advarsel { color: var(--adv); }
-.knap { display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
-.knap.stor { font-size: 1.1rem; padding: 12px 20px; }
-.knap.lys { background: #e4e8ee; color: var(--tekst); }
-.slip { border: 2px dashed var(--linje); border-radius: 10px; padding: 16px; text-align: center; margin-bottom: 12px; }
-.slip.over { border-color: var(--accent); background: var(--lys); }
-.fil { border-top: 1px solid var(--linje); padding: 10px 0; }
-.kort { background: var(--lys); border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; }
-.kort .stor { font-size: 1.25rem; margin-top: 0; }
-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--linje); vertical-align: top; }
-th { font-size: 0.85rem; color: var(--svag); }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 18px/1.55 "Atkinson Hyperlegible", Georgia, serif; color: var(--blaek); background: var(--bund); }
+a { color: var(--blaek-2); }
+:focus-visible { outline: 3px solid var(--gul); outline-offset: 2px; border-radius: 4px; }
+.skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lille { font-size: .88rem; color: var(--svag); }
+.fejl { color: var(--roed); }
+.advarsel { color: var(--orange); }
+.ok { color: var(--groen); font-weight: 700; }
+
+/* ---------- Toppen med døgnkurven ---------- */
+.top { position: relative; background: var(--blaek); color: #fff; overflow: hidden; }
+.top-indhold { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 44px 24px 120px; }
+.top h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.08; margin: 0 0 14px; letter-spacing: -.01em; max-width: 14em; }
+.intro { font-size: 1.15rem; max-width: 34em; margin: 0 0 16px; color: #DCE7F0; }
+.tryg { display: flex; gap: 10px; align-items: center; margin: 0; font-size: .95rem; color: #BFD3E3; }
+.tryg svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--gul); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.kurve { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 150px; }
+.kurve-flade { fill: rgba(242, 183, 5, .10); }
+.kurve-linje { fill: none; stroke: var(--gul); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linecap: round;
+  stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: tegn 1.8s ease-out .2s forwards; }
+@keyframes tegn { to { stroke-dashoffset: 0; } }
+.kurve-tekst { position: absolute; left: 0; right: 0; bottom: 50px; display: flex; justify-content: space-between; max-width: 1200px; margin: 0 auto;
+  padding: 0 4%; font-size: .8rem; color: #9DB6CC; }
+@media (prefers-reduced-motion: reduce) { .kurve-linje { animation: none; stroke-dashoffset: 0; } }
+
+/* ---------- Hovedindhold ---------- */
+main { max-width: 920px; margin: 0 auto; padding: 0 20px 60px; }
+
+/* Elledningen med fem master */
+#trinliste { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin: -34px 0 6px; z-index: 2; }
+.ledning { position: absolute; left: 10%; right: 10%; top: 22px; height: 4px; background: #B8C7D4; border-radius: 2px; }
+.ledning-fyld { height: 100%; width: calc(var(--frem, 0) * 100%); background: var(--gul); border-radius: 2px; transition: width .4s ease; }
+#trinliste button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; color: var(--svag); }
+.mast { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--flade); border: 3px solid #B8C7D4;
+  font-weight: 700; font-size: 1.05rem; color: var(--svag); transition: background .2s, border-color .2s; }
+.navn { font-size: .85rem; text-align: center; line-height: 1.2; }
+#trinliste button.faerdig .mast { background: var(--gul); border-color: var(--gul); color: var(--blaek); }
+#trinliste button.aktiv .mast { background: var(--blaek); border-color: var(--gul); color: #fff; box-shadow: 0 0 0 5px var(--gul-lys); }
+#trinliste button.aktiv .navn { color: var(--blaek); font-weight: 700; }
+.trintaeller { text-align: center; color: var(--svag); font-size: .9rem; margin: 4px 0 14px; }
+
+/* Trinene */
+.trin { background: var(--flade); border-radius: var(--r-stor); padding: 30px 32px; box-shadow: 0 1px 0 var(--linje), 0 12px 30px -18px rgba(22, 50, 79, .35); }
+.trin h2 { font-size: 1.75rem; line-height: 1.15; margin: 0 0 8px; }
+.ledetekst { font-size: 1.08rem; color: #33475C; margin: 0 0 22px; max-width: 36em; }
+.to-spalter { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; margin-bottom: 14px; }
+.to-spalter.bred-venstre { grid-template-columns: 1.4fr 1fr; }
+
+/* Felter */
+.felt { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 6px; font-weight: 700; max-width: 26rem; }
+.felt span { font-size: .95rem; }
+input:not([type=checkbox]):not([type=radio]), select {
+  font: inherit; font-weight: 400; color: var(--blaek); padding: 11px 14px; border: 2px solid var(--linje); border-radius: var(--r-lille); background: #fff; width: 100%; }
+input:not([type=checkbox]):not([type=radio]):focus, select:focus { border-color: var(--blaek-2); outline: none; box-shadow: 0 0 0 3px var(--gul-lys); }
+#postnr { font-size: 1.5rem; letter-spacing: .08em; max-width: 9rem; }
+.felter { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.felter .felt { flex: 1 1 240px; }
+.svar { background: var(--groen-lys); color: var(--groen); border-radius: var(--r-lille); padding: 10px 14px; margin: 10px 0; font-weight: 700; }
+
+/* Fliser (store trykflader i stedet for små afkrydsningsfelter) */
+fieldset.valg { border: 0; padding: 0; margin: 12px 0; }
+.omraadevalg { display: grid; gap: 10px; }
+.fliser { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.flise { position: relative; display: flex; gap: 14px; align-items: center; padding: 14px 16px; border: 2px solid var(--linje); border-radius: var(--r);
+  cursor: pointer; background: #fff; transition: border-color .15s, background .15s; }
+.flise input { position: absolute; opacity: 0; pointer-events: none; }
+.flise b { display: block; font-size: 1.05rem; }
+.flise small { display: block; color: var(--svag); font-size: .88rem; line-height: 1.3; }
+.flise:hover { border-color: #9DB2C6; }
+.flise:has(input:checked) { border-color: var(--blaek); background: var(--gul-lys); }
+.flise:has(input:focus-visible) { outline: 3px solid var(--gul); outline-offset: 2px; }
+.flise.ikon { flex-direction: column; align-items: flex-start; padding: 18px; }
+.flise.ikon svg { width: 44px; height: 44px; fill: none; stroke: var(--blaek); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.flise.ikon:has(input:checked)::after { content: ""; position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--blaek) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-8' fill='none' stroke='%23F2B705' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; }
+
+/* Danmarkskortet */
+.kort-dk { margin: 0; }
+.kort-dk svg { width: 100%; height: auto; display: block; }
+.landsdel { cursor: pointer; }
+.landsdel path, .landsdel circle { fill: #DCE5EC; stroke: #fff; stroke-width: 2; transition: fill .2s; }
+.landsdel text { fill: var(--svag); font-weight: 700; font-size: 20px; pointer-events: none; }
+.landsdel:hover path, .landsdel:hover circle { fill: #C6D5E1; }
+.landsdel.valgt path, .landsdel.valgt circle { fill: var(--gul); }
+.landsdel.valgt text { fill: var(--blaek); }
+.landsdel:focus, .landsdel:focus-visible { outline: none; }
+.landsdel:focus-visible path { stroke: var(--blaek); stroke-width: 3; }
+.baelt { stroke: var(--blaek-2); stroke-width: 2; stroke-dasharray: 5 6; }
+.baelt-tekst { fill: var(--svag); font-size: 13px; text-anchor: middle; }
+.kort-dk figcaption { font-size: .85rem; color: var(--svag); text-align: center; }
+
+/* Underspørgsmål og råd */
+.underspm { margin: 4px 0 14px; padding: 12px 16px; border-left: 4px solid var(--gul); background: #FAFBFC; border-radius: 0 var(--r-lille) var(--r-lille) 0; }
+.underspm p { margin: 0 0 6px; }
+.underspm label { display: flex; gap: 10px; align-items: baseline; margin: 6px 0; cursor: pointer; }
+.tips p { display: flex; gap: 10px; margin: 10px 0; padding: 12px 14px; background: #F3F7FA; border-radius: var(--r-lille); font-size: .96rem; }
+.tips p::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: var(--gul); }
+
+/* Vejledningen til Eloverblik */
+ol.vejledning { counter-reset: v; list-style: none; padding: 0; margin: 0; }
+ol.vejledning li { counter-increment: v; position: relative; padding: 0 0 14px 44px; }
+ol.vejledning li::before { content: counter(v); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--blaek); color: #fff; font-weight: 700; font-size: .9rem; }
+ol.vejledning li:not(:last-child)::after { content: ""; position: absolute; left: 14px; top: 32px; bottom: 2px; width: 2px; background: var(--linje); }
+
+/* Slip-felter */
+.slip { border: 2px dashed #9DB2C6; border-radius: var(--r); padding: 24px 18px; text-align: center; background: #F8FAFC; transition: border-color .15s, background .15s; }
+.slip svg { width: 56px; height: 56px; fill: none; stroke: var(--blaek-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.slip p { margin: 6px 0; }
+.slip.over { border-color: var(--gul); background: var(--gul-lys); }
+
+/* Indlæste filer */
+.fil { margin: 12px 0; padding: 12px 14px 12px 48px; border-radius: var(--r-lille); position: relative; background: #F3F7FA; }
+.fil.ok { background: var(--groen-lys); color: var(--blaek); font-weight: 400; }
+.fil.ok::before { content: ""; position: absolute; left: 14px; top: 14px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--groen) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; }
+.fil.fejl { background: #FBECEA; }
+.fil select { width: auto; padding: 4px 8px; margin-left: 6px; }
+.fil label { display: inline-block; margin-top: 6px; }
+
+/* Knapper */
+.knapper { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 28px 0 0; }
+.knap { display: inline-block; font: inherit; font-weight: 700; background: var(--blaek); color: #fff; border: 0; border-radius: 999px;
+  padding: 13px 26px; cursor: pointer; text-decoration: none; transition: background .15s; }
+.knap:hover { background: var(--blaek-2); }
+.knap.lys { background: #E4EBF1; color: var(--blaek); }
+.knap.lys:hover { background: #D5DEE6; }
+.knapper .knap:not(.lys) { box-shadow: inset 0 -3px 0 var(--gul); }
+.lille-knap { padding: 6px 14px; font-size: .92rem; }
+.slip .knap { padding: 8px 18px; }
+.tekstknap { font: inherit; background: none; border: 0; color: var(--blaek-2); text-decoration: underline; cursor: pointer; padding: 8px; }
+.fejlbesked { font-weight: 700; }
+
+/* Hjælp, der kan foldes ud */
+details.hjaelp { margin: 12px 0; border-top: 1px solid var(--linje); padding-top: 10px; }
+details.hjaelp summary { cursor: pointer; color: var(--blaek-2); font-weight: 700; list-style: none; }
+details.hjaelp summary::-webkit-details-marker { display: none; }
+details.hjaelp summary::before { content: "+"; display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 50%;
+  background: #E4EBF1; font-size: .95rem; }
+details.hjaelp[open] summary::before { content: "−"; }
+details.hjaelp > *:not(summary) { margin-left: 30px; }
+.filtre label { display: flex; gap: 8px; align-items: center; margin: 6px 16px 6px 0; }
+
+/* Kontrol og resultat */
+table { width: 100%; border-collapse: collapse; font-size: .95rem; margin: 10px 0; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--linje); vertical-align: top; }
+th { font-size: .82rem; color: var(--svag); font-weight: 700; }
 .tal { text-align: right; white-space: nowrap; }
-tr.nu { background: #fff6e5; }
-a { color: var(--accent); }
-footer { margin-top: 30px; }
-@media (max-width: 700px) {
-  body { font-size: 16px; }
-  table th:nth-child(5), table td:nth-child(5), table th:nth-child(7), table td:nth-child(7) { display: none; }
+input.lilleinput { width: 7.5em; padding: 6px 8px; text-align: right; }
+tr.nu { background: var(--gul-lys); }
+tbody tr:first-child td:nth-child(3) { font-weight: 700; }
+
+.kort { display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; align-items: center; background: var(--blaek); color: #fff;
+  border-radius: var(--r-stor); padding: 26px 28px; margin: 6px 0 22px; }
+.kort .stort-tal { grid-row: span 3; font-size: clamp(2.4rem, 7vw, 3.6rem); font-weight: 700; line-height: 1; color: var(--gul); }
+.kort .stort-tal small { display: block; font-size: .95rem; font-weight: 400; color: #BFD3E3; margin-top: 6px; }
+.kort p { margin: 0; }
+.kort .stor { font-size: 1.2rem; }
+.kort .lille { color: #BFD3E3; grid-column: 1 / -1; margin-top: 10px; }
+.kort a { color: #fff; }
+.sparet { color: var(--gul); }
+
+footer { margin-top: 30px; font-size: .85rem; color: var(--svag); }
+footer p { max-width: 48em; }
+
+/* ---------- Mobil ---------- */
+@media (max-width: 720px) {
+  body { font-size: 17px; }
+  .top-indhold { padding: 30px 20px 100px; }
+  .kurve { height: 110px; }
+  .to-spalter, .to-spalter.bred-venstre { grid-template-columns: 1fr; }
+  .kort-dk { order: -1; max-width: 340px; }
+  .trin { padding: 22px 18px; border-radius: var(--r); }
+  .navn { display: none; }
+  .mast { width: 38px; height: 38px; font-size: .95rem; }
+  .ledning { top: 17px; }
+  #trinliste { margin-top: -26px; }
+  .kort { grid-template-columns: 1fr; }
+  .kort .stort-tal { grid-row: auto; }
+  .kurve-tekst { display: none; }
+  .resultat-tabel th:nth-child(4), .resultat-tabel td:nth-child(4), .resultat-tabel th:nth-child(5), .resultat-tabel td:nth-child(5),
+  .resultat-tabel th:nth-child(6), .resultat-tabel td:nth-child(6), .resultat-tabel th:nth-child(7), .resultat-tabel td:nth-child(7) { display: none; }
+  .knapper .knap { flex: 1 1 auto; text-align: center; }
 }
 
-/* Guiden */
-.intro { font-size: 1.05rem; }
-nav#trinliste { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 4px; }
-nav#trinliste button { font: inherit; font-size: 0.9rem; border: 1px solid var(--linje); background: #fff; border-radius: 999px; padding: 6px 12px; cursor: pointer; color: var(--svag); }
-nav#trinliste button.aktiv { background: var(--accent); border-color: var(--accent); color: #fff; }
-.trin h2 { font-size: 1.4rem; }
-fieldset.valg { border: 0; padding: 0; margin: 10px 0; }
-fieldset.valg legend { font-weight: 700; margin-bottom: 4px; }
-fieldset.valg > label, .underspm label { display: flex; margin: 8px 0; align-items: flex-start; }
-fieldset.valg input { margin-top: 5px; }
-.underspm { margin: 0 0 8px 28px; padding-left: 12px; border-left: 3px solid var(--linje); }
-.underspm p { margin: 4px 0; }
-label.blok { display: flex; flex-direction: column; align-items: flex-start; margin-top: 18px; }
-.svar { background: var(--lys); border-radius: 8px; padding: 8px 12px; }
-.tips p { background: #f4f6fa; border-left: 4px solid var(--accent); padding: 8px 12px; margin: 8px 0; }
-details.hjaelp { margin: 10px 0; }
-details.hjaelp summary { cursor: pointer; color: var(--accent); }
-details.hjaelp > *:not(summary) { margin-left: 4px; }
-ol.vejledning li { margin: 8px 0; }
-.knapper { margin-top: 22px; }
-.ok { color: var(--accent); font-weight: 700; }
-.fil.ok { color: inherit; font-weight: normal; }
-input.lilleinput { width: 7em; text-align: right; }
-.filtre { margin-bottom: 12px; }
-.fejlbesked { font-weight: 700; }
+.tabel { overflow-x: auto; }
+.resultat-tabel tr.ekstra { display: none; }
+.resultat-tabel.alle tr.ekstra { display: table-row; }
+.vis-alle { margin: 4px 0 8px; }

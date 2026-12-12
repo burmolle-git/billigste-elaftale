@@ -68,6 +68,10 @@ async function start() {
     if (o) saetOmraade(o, true);
   });
   $$('input[name=omraade]').forEach(r => r.addEventListener('change', () => saetOmraade(r.value, false)));
+  for (const g of $$('.landsdel')) {
+    g.addEventListener('click', () => saetOmraade(g.dataset.omraade, false));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); saetOmraade(g.dataset.omraade, false); } });
+  }
   $('#net').addEventListener('change', () => { gem('net', $('#net').value); fyldNuvaerende(); });
 
   // Trin 2
@@ -107,7 +111,13 @@ function gaaTil(n) {
   if (n > 1 && !omraade()) { visFejl(1, 'Vælg først, om du bor i Vest- eller Østdanmark.'); n = 1; }
   S.trin = n;
   $$('.trin').forEach(s => { s.hidden = +s.dataset.trin !== n; });
-  $$('[data-gaa]').forEach(b => b.classList.toggle('aktiv', +b.dataset.gaa === n));
+  $$('[data-gaa]').forEach(b => {
+    b.classList.toggle('aktiv', +b.dataset.gaa === n);
+    b.classList.toggle('faerdig', +b.dataset.gaa < n);
+    if (+b.dataset.gaa === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  });
+  document.documentElement.style.setProperty('--frem', (n - 1) / 4);
+  $('#trintaeller').textContent = `Trin ${n} af 5`;
   if (n === 4) kontrol();
   if (n === 5) beregn();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -128,6 +138,7 @@ function firmaer() { return S.firmaer[omraade()] || []; }
 function saetOmraade(o, fraPostnr) {
   if (!o) { fyldNet(); return; }
   $$('input[name=omraade]').forEach(r => { r.checked = r.value === o; });
+  $$('.landsdel').forEach(g => g.classList.toggle('valgt', g.dataset.omraade === o));
   gem('omraade', o);
   const navn = o === 'DK1' ? 'Vestdanmark (Jylland og Fyn)' : 'Østdanmark (Sjælland, Lolland-Falster, Møn og Bornholm)';
   const svar = $('#omraadeSvar');
@@ -398,8 +409,8 @@ async function kontrol() {
       <td class="tal">${beregnet != null ? kr2(beregnet) : '-'}</td>
       <td>${dom}<br><span class="lille">${esc(grundlag)}</span></td></tr>`);
   }
-  if (rk.length) html.push(`<table class="kontrol"><thead><tr><th>Regning</th><th class="tal">Forbrug</th><th class="tal">Regningens beløb</th>
-    <th class="tal">Mit beløb</th><th>Passer det?</th></tr></thead><tbody>${rk.join('')}</tbody></table>
+  if (rk.length) html.push(`<div class="tabel"><table class="kontrol"><thead><tr><th>Regning</th><th class="tal">Forbrug</th><th class="tal">Regningens beløb</th>
+    <th class="tal">Mit beløb</th><th>Passer det?</th></tr></thead><tbody>${rk.join('')}</tbody></table></div>
     <p class="lille">"Passer" betyder, at jeg rammer inden for 3 %. Ret regningens beløb, hvis jeg har læst det forkert.
     En regning kan også rumme andet end strøm, fx betaling for solcellestrøm, acontoregulering eller rykkergebyrer. Så passer det ikke, selvom beregningen er rigtig.
     ${g.length ? '' : '<b>Uden timedata fra trin 3 bliver tjekket kun omtrentligt.</b>'}</p>`);
@@ -445,23 +456,29 @@ function visResultat(res, g, valg, priser, mangler, salg) {
   const html = [];
 
   const besparelse = nuRes ? omregnTilAar(nuRes.ialt - bedst.ialt, timer) : null;
+  const skalSkifte = nuRes && besparelse >= 50;
+  const stortTal = skalSkifte
+    ? `<div class="stort-tal">${kr(besparelse)}<small>kan du spare om året</small></div>`
+    : `<div class="stort-tal">${kr(omregnTilAar(bedst.ialt, timer))}<small>om året, alt inklusive</small></div>`;
   html.push(`<div class="kort">
-    <p class="stor">Billigst for dig: <b>${esc(bedst.firma)}, ${esc(bedst.produkt)}</b></p>
-    <p>Cirka <b>${kr(omregnTilAar(bedst.ialt, timer))} om året</b> for ${kwhTekst(res.aarsforbrug)}, alt inklusive: strøm, tillæg, transport, afgift, abonnementer og moms.</p>
-    ${nuRes ? (besparelse < 50
-      ? `<p>Din nuværende aftale (${esc(nu.f.name)}, ${esc(nu.p.name)}) er blandt de billigste. Det kan ikke betale sig at skifte.</p>`
-      : `<p>Din nuværende aftale (${esc(nu.f.name)}, ${esc(nu.p.name)}) koster cirka ${kr(omregnTilAar(nuRes.ialt, timer))} om året. Du kan spare omkring <b>${kr(besparelse)} om året</b>.</p>`) : ''}
-    <p class="lille">${g.kilde === 'timedata' ? 'Regnet time for time på dit eget forbrug' : '<b>Skøn:</b> regnet uden timedata, så jeg har gættet på, hvornår du bruger strømmen'},
+    ${stortTal}
+    <p class="stor">${nuRes && !skalSkifte ? 'Du har allerede en af de billigste aftaler. Det kan ikke betale sig at skifte.' : `Billigst for dig: <b>${esc(bedst.firma)}</b>, ${esc(bedst.produkt)}`}</p>
+    <p>${skalSkifte
+      ? `Den koster cirka ${kr(omregnTilAar(bedst.ialt, timer))} om året mod ${kr(omregnTilAar(nuRes.ialt, timer))} hos ${esc(nu.f.name)} (${esc(nu.p.name)}).`
+      : nuRes ? `Din aftale hos ${esc(nu.f.name)} (${esc(nu.p.name)}) koster cirka ${kr(omregnTilAar(nuRes.ialt, timer))} om året.`
+      : `Vælg din nuværende aftale i trin 4, så viser jeg, hvor meget du kan spare.`}</p>
+    <p>${kwhTekst(res.aarsforbrug)} om året. Prisen er med strøm, tillæg, transport, afgift, abonnementer og moms.</p>
+    <p class="lille">${g.kilde === 'timedata' ? 'Regnet time for time på dit eget forbrug' : 'Skøn: regnet uden timedata, så jeg har gættet på, hvornår du bruger strømmen'},
       fra ${esc(dato(g.forbrug[0].t))} til ${esc(dato(g.forbrug.at(-1).t))}, med elselskabernes priser i dag.
       ${timer < 300 * 24 ? `Perioden er kun ${Math.round(timer / 24)} dage og er regnet om til et år, så beløbene er usikre. Rækkefølgen er mere sikker.` : ''}
       ${mangler.length ? `Der manglede priser for ${esc(mangler.join(', '))}.` : ''}</p>
   </div>`);
 
-  html.push(`<table><thead><tr><th>#</th><th>Elselskab og aftale</th><th class="tal">Pr. år</th><th class="tal">Mere end billigste</th>
+  html.push(`<div class="tabel"><table class="resultat-tabel" id="resTabel"><thead><tr><th>#</th><th>Elselskab og aftale</th><th class="tal">Pr. år</th><th class="tal">Mere end billigste</th>
     <th class="tal">Tillæg</th><th class="tal">Abonnement</th><th class="tal">Gebyr</th><th>Bemærk</th></tr></thead><tbody>`);
   const vis = r.slice(0, 25);
   if (nuRes && !vis.some(x => x.produktId === nuRes.produktId)) vis.push(nuRes);
-  for (const x of vis) {
+  for (const [i, x] of vis.entries()) {
     const noter = [];
     if (x.type === 'fixed') noter.push('fastpris (regnet med dagens pris)');
     if (x.binding) noter.push(esc(x.binding));
@@ -470,7 +487,7 @@ function visResultat(res, g, valg, priser, mangler, salg) {
     if (x.fraraadet) noter.push(`<span class="advarsel">Strømligning fraråder${x.fraraadetGrund ? ': ' + esc(x.fraraadetGrund) : ''}</span>`);
     const er = nuRes && x.produktId === nuRes.produktId;
     const plads = r.indexOf(x) >= 0 ? r.indexOf(x) + 1 : r.findIndex(y => y.produktId === x.produktId) + 1 || '-';
-    html.push(`<tr class="${er ? 'nu' : ''}"><td>${plads}</td>
+    html.push(`<tr class="${er ? 'nu' : ''} ${i >= 10 && !er ? 'ekstra' : ''}"><td>${plads}</td>
       <td><a href="${esc(x.link || '#')}" target="_blank" rel="noopener">${esc(x.firma)}</a><br><span class="lille">${esc(x.produkt)}${er ? ' <b>(din nuværende)</b>' : ''}</span></td>
       <td class="tal">${kr(omregnTilAar(x.ialt, timer))}</td>
       <td class="tal">${x.ialt - bedst.ialt < 0.5 ? '' : '+' + kr(omregnTilAar(x.ialt - bedst.ialt, timer))}</td>
@@ -479,16 +496,16 @@ function visResultat(res, g, valg, priser, mangler, salg) {
       <td class="tal">${kr2(x.gebyrMd * 1.25)}/md</td>
       <td class="lille">${noter.join(', ')}</td></tr>`);
   }
-  html.push(`</tbody></table><p class="lille">Tillæg er selskabets pris oven i spotprisen, i gennemsnit for dit forbrug. Tillæg, abonnement og gebyr er med moms.
+  html.push(`</tbody></table></div>${vis.length > 10 ? '<p class="vis-alle"><button class="tekstknap" id="visAlle">Vis de 25 billigste</button></p>' : ''}<p class="lille">Tillæg er selskabets pris oven i spotprisen, i gennemsnit for dit forbrug. Tillæg, abonnement og gebyr er med moms.
     Det, der adskiller aftalerne, er tillæg, abonnement og gebyrer. Spotpris, transport og afgift er ens for alle.</p>`);
 
   if (salg && salg.length) {
     html.push(`<h3>Hvem betaler mest for din solcellestrøm?</h3><p class="lille">Du solgte ${kwhTekst(salg[0].kwh)} i perioden.
       Prisen er spotprisen minus netselskabets og Energinets gebyrer og minus selskabets eget fradrag. Der er ikke moms på.</p>
-      <table><thead><tr><th>Elselskab</th><th class="tal">Fradrag</th><th class="tal">Abonnement</th><th class="tal">Du får pr. år</th><th>Betingelser</th></tr></thead><tbody>
+      <div class="tabel"><table><thead><tr><th>Elselskab</th><th class="tal">Fradrag</th><th class="tal">Abonnement</th><th class="tal">Du får pr. år</th><th>Betingelser</th></tr></thead><tbody>
       ${salg.slice(0, 10).map(s => `<tr><td>${esc(s.firma)}</td><td class="tal">${oere(s.fradrag)}/kWh</td><td class="tal">${kr2(s.abonnement)}/md</td>
         <td class="tal">${kr(omregnTilAar(s.kr, timer))}</td><td class="lille">${esc(s.betingelser).slice(0, 160)}</td></tr>`).join('')}
-      </tbody></table>`);
+      </tbody></table></div>`);
   }
 
   if (res.fravalgt.length) {
@@ -496,6 +513,10 @@ function visResultat(res, g, valg, priser, mangler, salg) {
       ${res.fravalgt.map(x => `<li>${esc(x.firma)}, ${esc(x.produkt)}: ${esc(x.grund)}</li>`).join('')}</ul></details>`);
   }
   $('#resultat').innerHTML = html.join('');
+  $('#visAlle')?.addEventListener('click', e => {
+    const t = $('#resTabel'); t.classList.toggle('alle');
+    e.target.textContent = t.classList.contains('alle') ? 'Vis kun de 10 billigste' : 'Vis de 25 billigste';
+  });
 }
 
 start();
