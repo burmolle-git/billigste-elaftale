@@ -1,7 +1,7 @@
 // Billigste elaftale: guiden i fem trin. Alt regnes i browseren.
-import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=13';
-import * as stat from './statistik.js?v=13';
-import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=13';
+import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=14';
+import * as stat from './statistik.js?v=14';
+import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=14';
 
 const PDFJS = new URL('./vendor/pdfjs/pdf.min.mjs', import.meta.url).href; // pdf.js 4.10.38, Apache 2.0
 const PDFJS_WORKER = new URL('./vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
@@ -609,6 +609,11 @@ function skiftBoks(x, solceller) {
   const tlf = x.kontakt?.phone ? ` eller ring på <a href="tel:${esc(x.kontakt.phone.replace(/\s/g, ''))}">${esc(x.kontakt.phone)}</a>` : '';
   return `<div class="skift">
     <h3>Sådan skifter du til ${esc(x.firma)}</h3>
+    <div class="omdoemme-boks">
+      <p><b>Se først, hvad andre kunder siger om ${esc(x.firma)}.</b>${x.score != null ? ` Strømligning giver selskabet ${omdoemme({ score: x.score }).split('<a')[0]} ud af 100 for lovlydighed, markedsføring og gennemsigtighed.` : ''}</p>
+      <p class="knapper"><a class="knap lys lille-knap trustpilot" data-stat="trustpilot-klik" data-stat-info="${esc(x.firma)}" href="${trustpilotLink(x.firma)}" target="_blank" rel="noopener"><span aria-hidden="true">★</span> Læs anmeldelser på Trustpilot</a>
+        <a class="knap lys lille-knap" data-stat="klager-klik" data-stat-info="${esc(x.firma)}" href="${klagerLink(x.firma)}" target="_blank" rel="noopener">Søg efter klager og domme</a></p>
+    </div>
     <p><a class="knap" data-stat="skift-klik" data-stat-info="${esc(x.firma)}" href="${esc(x.link || '#')}" target="_blank" rel="noopener">Gå til ${esc(x.firma)}s aftale "${esc(x.produkt)}"</a></p>
     <ol class="tjekliste">
       <li>Bestil aftalen på deres hjemmeside${tlf}. Det tager typisk 5 minutter.</li>
@@ -619,7 +624,7 @@ function skiftBoks(x, solceller) {
     </ol>
     ${x.forud ? '<p class="advarsel-boks"><b>Du betaler forud.</b> Selskabet opkræver aconto, altså før du har brugt strømmen. Går det galt hos selskabet, er det dine penge, der står hos dem. Forbrugerrådet Tænk anbefaler aftaler, hvor du betaler bagud for dit faktiske forbrug.</p>' : ''}
     ${solceller && !x.koeberSol ? `<p class="advarsel-boks"><b>Køber de din solcellestrøm?</b> Strømligning har ingen aftale om køb af overskudsstrøm registreret for ${esc(x.firma)}. Spørg dem, før du skifter. Ellers skal du finde en anden køber til din solcellestrøm.</p>` : ''}
-    <p class="lille">Før du skifter: ${omdoemme(x)} ${faktorTekst(x)}</p>
+    ${faktorTekst(x) ? `<p class="lille">${faktorTekst(x)}</p>` : ''}
   </div>`;
 }
 
