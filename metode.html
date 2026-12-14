@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#16324F">
 <title>Sådan regner siden - Billigste elaftale</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2316324F'/%3E%3Cpath d='M18 5 9 18h6l-2 9 9-13h-6z' fill='%23F2B705'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <style>
   .metode { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
   .metode .trin { margin: 0 0 20px; }
@@ -44,12 +44,12 @@
     <h2>Sådan regner siden</h2>
     <p>For hver time i dit forbrug lægger siden disse dele sammen og ganger med antal kWh:</p>
     <ul>
-      <li>Spotprisen i den time.</li>
+      <li>Spotprisen i den time. De fleste private kunder afregnes time for time, og så er timeprisen gennemsnittet af timens fire kvarterpriser. Har aftalen et prisloft eller en mindstepris på spotprisen, bruges det.</li>
       <li>Elselskabets tillæg. Formen over døgnet kommer fra selskabets prisliste, og niveauet er Strømlignings gennemsnitlige tillæg, som også tæller de tillæg med, Strømligning har fundet gemt andre steder.</li>
       <li>Nettariffen og Energinets tariffer i den time.</li>
       <li>Elafgiften.</li>
     </ul>
-    <p>Derefter lægges abonnement og gebyrer til for hver måned, sammen med netselskabets og Energinets abonnement, og til sidst 25 % moms.</p>
+    <p>Derefter lægges abonnement og gebyrer til for hver måned, og til sidst 25 % moms. Afhænger abonnementet af, hvor meget strøm du bruger, vælges det trin, der passer til dit forbrug. Netabonnementet til netselskabet og Energinet kommer kun med, hvis du skriver det i trin 4. Det er ens hos alle elselskaber og ændrer ikke, hvem der er billigst.</p>
     <p>Resultatet bruger de tariffer og den elafgift, der gælder i dag, så det viser, hvad det næste år vil koste. Tjekket af dine regninger bruger de satser, der gjaldt dengang, så det kan sammenlignes med det, du faktisk betalte.</p>
     <p>Har du ikke timedata fra Eloverblik, fordeler siden dit årsforbrug efter et almindeligt døgn i en husstand. Så bliver svaret et skøn.</p>
     <p>Har du fortalt, at du har fået elbil eller varmepumpe inden for det seneste år, lægger siden det forventede forbrug til: cirka 0,2 kWh pr. km for elbilen og varmepumpens forbrug fordelt efter et normalt års fyringssæson.</p>
@@ -58,7 +58,7 @@
   <section class="trin">
     <h2>Hvilke aftaler er med</h2>
     <p>Siden sammenligner de aftaler, Strømligning har registreret for dit prisområde. Det er ikke nødvendigvis hele markedet.</p>
-    <p>Disse er altid taget fra: lukkede selskaber, aftaler kun for eksisterende kunder og aftaler, Strømligning ikke selv sammenligner. Introtilbud, aftaler med binding, fastpris og selskaber, Strømligning fraråder, er slået fra fra starten, men du kan slå dem til under "Vis flere slags aftaler".</p>
+    <p>Disse er altid taget fra: lukkede selskaber, aftaler kun for eksisterende kunder og aftaler, Strømligning ikke selv sammenligner. Det samme gælder aftaler med en fast månedspris op til en forbrugsgrænse, fordi de ikke kan regnes præcist ud fra Strømlignings data. Introtilbud, aftaler med binding, fastpris og selskaber, Strømligning fraråder, er slået fra fra starten, men du kan slå dem til under "Vis flere slags aftaler".</p>
   </section>
 
   <section class="trin">
@@ -69,6 +69,7 @@
       <li>Energinet regner spotprisen om fra euro med Nationalbankens kurs. Den kan derfor afvige en smule fra den spotpris, dit elselskab bruger.</li>
       <li>Prisen for at sælge solcellestrøm regnes indtil videre kun i nogle netområder.</li>
       <li>Nye solceller og batterier kan siden ikke regne med på forhånd.</li>
+      <li>Fastpris regnes med dagens faste pris på dit forbrug sidste år. Det siger ikke, hvad spotprisen bliver i aftalens periode, så sammenligningen mellem fastpris og variabel pris er usikker.</li>
     </ul>
   </section>
 

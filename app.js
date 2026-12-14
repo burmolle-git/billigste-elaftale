@@ -1,7 +1,7 @@
 // Billigste elaftale: guiden i fem trin. Alt regnes i browseren.
-import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=14';
-import * as stat from './statistik.js?v=14';
-import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=14';
+import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=15';
+import * as stat from './statistik.js?v=15';
+import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=15';
 
 const PDFJS = new URL('./vendor/pdfjs/pdf.min.mjs', import.meta.url).href; // pdf.js 4.10.38, Apache 2.0
 const PDFJS_WORKER = new URL('./vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
@@ -678,6 +678,7 @@ async function beregn() {
 
 function visResultat(res, g, valg, priser, mangler, salg, prisHistorik = priser) {
   const r = res.resultater;
+  valg = { ...valg, aarsforbrug: res.aarsforbrug }; // abonnementer, der afhænger af årsforbruget
   if (!r.length) { $('#resultat').innerHTML = '<p class="fejl">Ingen aftaler passede til filtrene.</p>'; return; }
   const timer = r[0].timerMedPris;
   const nu = nuvaerendeAftale();
@@ -691,7 +692,7 @@ function visResultat(res, g, valg, priser, mangler, salg, prisHistorik = priser)
   const skalSkifte = nuRes && besparelse >= 50;
   const stortTal = skalSkifte
     ? `<div class="stort-tal">${kr(besparelse)}<small>kan du spare om året</small></div>`
-    : `<div class="stort-tal">${kr(omregnTilAar(bedst.ialt, timer))}<small>om året, alt inklusive</small></div>`;
+    : `<div class="stort-tal">${kr(omregnTilAar(bedst.ialt, timer))}<small>om året, ${valg.netabonnement ? 'alt inklusive' : 'uden netabonnement'}</small></div>`;
   html.push(`<div class="kort">
     ${stortTal}
     <p class="stor">${nuRes && !skalSkifte ? 'Du har allerede en af de billigste aftaler. Det kan ikke betale sig at skifte.' : `Billigst for dig: <b>${esc(bedst.firma)}</b>, ${esc(bedst.produkt)}`}</p>
@@ -699,7 +700,7 @@ function visResultat(res, g, valg, priser, mangler, salg, prisHistorik = priser)
       ? `Den koster cirka ${kr(omregnTilAar(bedst.ialt, timer))} om året mod ${kr(omregnTilAar(nuRes.ialt, timer))} hos ${esc(nu.f.name)} (${esc(nu.p.name)}).`
       : nuRes ? `Din aftale hos ${esc(nu.f.name)} (${esc(nu.p.name)}) koster cirka ${kr(omregnTilAar(nuRes.ialt, timer))} om året.`
       : `Vælg din nuværende aftale i trin 4, så viser jeg, hvor meget du kan spare.`}</p>
-    <p>${kwhTekst(res.aarsforbrug)} om året. Prisen er med strøm, tillæg, transport, afgift, abonnementer og moms.</p>
+    <p>${kwhTekst(res.aarsforbrug)} om året. Prisen er med strøm, tillæg, transport, afgift, ${valg.netabonnement ? 'abonnementer' : 'elselskabets abonnement'} og moms.${valg.netabonnement ? '' : ' Netabonnementet til netselskabet og Energinet er ikke med, fordi det ikke er skrevet i trin 4. Det er ens hos alle elselskaber, så det ændrer ikke, hvem der er billigst.'}</p>
     <p class="lille">${g.kilde === 'timedata' ? 'Regnet time for time på dit forbrug det seneste år, som bud på det næste' : 'Skøn: regnet uden timedata, så jeg har gættet på, hvornår du bruger strømmen'},
       fra ${esc(dato(g.forbrug[0].t))} til ${esc(dato(g.forbrug.at(-1).t))}, med elselskabernes priser, nettariffer og elafgift, som de er i dag.
       Elafgiften er nede på 1 øre pr. kWh i 2026 og 2027 og stiger igen fra 2028. Det rammer alle elselskaber ens og ændrer ikke, hvem der er billigst.</p>
@@ -720,7 +721,7 @@ function visResultat(res, g, valg, priser, mangler, salg, prisHistorik = priser)
       navn: MDR[+k.slice(5) - 1] + (aarstal.size > 1 ? ' ' + k.slice(2, 4) : ''), nu: beregnProdukt(nu.f, nu.p, rk, priser, valg).ialt, bedst: beregnProdukt(bedstF, bedstP, rk, priser, valg).ialt
     })).filter(m => m.nu > 0);
     html.push(`<h3>Dit forbrug, måned for måned</h3>
-      <p class="lille">Hvad hver måned ville have kostet med din nuværende aftale og med ${esc(bedst.firma)}, alt inklusive.</p>${maanedsGraf(mdr)}`);
+      <p class="lille">Hvad hver måned ville have kostet med din nuværende aftale og med ${esc(bedst.firma)}${valg.netabonnement ? ', alt inklusive' : ''}.</p>${maanedsGraf(mdr)}`);
     // Regning for regning
     const fakt = gyldigeFakturaer();
     if (fakt.length) {

@@ -106,8 +106,10 @@ function erSpotLinje(p) { return /^spotpris$/i.test((p.name || '').trim()); }
 export function tillaegProfil(produkt, nu = Date.now() / 1000, omraade = null) {
   const form = new Array(24).fill(0);
   let regional = false;
+  // Fastprisprodukter: prislinjerne er selve fastprisen, som regnes for sig. Tillægget er consumptionSurcharge.
+  if (produkt.productType === 'fixed') return new Array(24).fill(typeof produkt.consumptionSurcharge === 'number' ? produkt.consumptionSurcharge : 0);
   for (const p of produkt.prices || []) {
-    if (erSpotLinje(p) || p.amount == null) continue;
+    if (erSpotLinje(p) || p.amount == null || p.enabled === false) continue;
     if (p.region) { regional = true; if (omraade && p.region !== omraade) continue; }
     if (p.toDate && Date.parse(p.toDate) / 1000 < nu) continue;
     if (p.fromDate && Date.parse(p.fromDate) / 1000 > nu) continue;
@@ -125,9 +127,13 @@ export function tillaegProfil(produkt, nu = Date.now() / 1000, omraade = null) {
   return form.map(v => v - snit + niveau);
 }
 
-function spotMinimum(produkt) {
-  const s = (produkt.prices || []).find(erSpotLinje);
-  return s && typeof s.minPrice === 'number' ? s.minPrice : null;
+function spotGraenser(produkt, omraade = null) {
+  const linjer = (produkt.prices || []).filter(p => erSpotLinje(p) && p.enabled !== false && (!p.region || !omraade || p.region === omraade));
+  const s = linjer[0];
+  return {
+    min: s && typeof s.minPrice === 'number' ? s.minPrice : null,
+    max: s && typeof s.maxPrice === 'number' ? s.maxPrice : null // prisloft på spotprisen
+  };
 }
 
 // Gebyr pr. måned for den valgte betalingsform (ekskl. moms).
@@ -145,9 +151,17 @@ function maanedligt(f) {
   return f.amount * n / 12;
 }
 
-export function abonnement(produkt) {
+// Strømlignings subscriptionMonthly gælder ved 3.000 kWh om året. Afhænger abonnementet af
+// årsforbruget (gebyrer med fromYearlyConsumption/toYearlyConsumption), vælges trinnet, der passer.
+export function abonnement(produkt, aarsforbrug = null) {
+  const abo = (produkt.fees || []).filter(f => f.feeType === 'subscription');
+  const trin = abo.some(f => f.fromYearlyConsumption != null || f.toYearlyConsumption != null);
+  if (trin && aarsforbrug > 0) {
+    return abo.filter(f => (f.fromYearlyConsumption == null || aarsforbrug >= f.fromYearlyConsumption) &&
+      (f.toYearlyConsumption == null || aarsforbrug < f.toYearlyConsumption)).reduce((s, f) => s + maanedligt(f), 0);
+  }
   if (typeof produkt.subscriptionMonthly === 'number') return produkt.subscriptionMonthly;
-  return (produkt.fees || []).filter(f => f.feeType === 'subscription').reduce((s, f) => s + maanedligt(f), 0);
+  return abo.reduce((s, f) => s + maanedligt(f), 0);
 }
 
 // Hvilke produkter der kan sammenlignes, og hvorfor andre er sorteret fra.
@@ -156,7 +170,9 @@ export function produktStatus(firma, produkt, aarsforbrug, valg = {}) {
   if (produkt.disabled === true || produkt.disabled === 'true') return 'Produktet er slået fra';
   if (produkt.productType === 'production') return 'Salgsaftale';
   if (produkt.existingCustomersOnly) return 'Kun for eksisterende kunder';
-  if (produkt.excludeInComparison) return 'Strømligning sammenligner det ikke';
+  if (produkt.excludeInComparison || produkt.liveViewOnly) return 'Strømligning sammenligner det ikke';
+  if ((produkt.prices || []).some(p => p.fromConsumption != null || p.toConsumption != null))
+    return 'Fast månedspris op til en forbrugsgrænse. Kan ikke regnes præcist';
   if (!valg.fastpris && produkt.productType === 'fixed') return 'Fastpris (slået fra i filteret)';
   if (produkt.minConsumption && aarsforbrug < produkt.minConsumption) return `Kræver mindst ${produkt.minConsumption} kWh om året`;
   if (produkt.maxConsumption && aarsforbrug > produkt.maxConsumption) return `Højst ${produkt.maxConsumption} kWh om året`;
@@ -189,7 +205,7 @@ export function tilNutidspriser(priser) {
 // Returnerer omkostningen for perioden og pr. måned.
 export function beregnProdukt(firma, produkt, forbrug, priser, valg = {}) {
   const profil = tillaegProfil(produkt, Date.now() / 1000, valg.omraade || null);
-  const minSpot = spotMinimum(produkt);
+  const { min: minSpot, max: maxSpot } = spotGraenser(produkt, valg.omraade || null);
   const fast = produkt.productType === 'fixed' && typeof produkt.fixedPrice === 'number';
   let el = 0, tillaeg = 0, net = 0, afgift = 0, kwh = 0, timerMedPris = 0, timerIalt = 0;
   const maaneder = new Map(), daekning = new Map();
@@ -201,6 +217,7 @@ export function beregnProdukt(firma, produkt, forbrug, priser, valg = {}) {
     const h = lokal(t).h;
     let spot = fast ? produkt.fixedPrice : p.spot;
     if (!fast && minSpot != null) spot = Math.max(spot, minSpot);
+    if (!fast && maxSpot != null) spot = Math.min(spot, maxSpot);
     const eEl = k * spot, eTil = k * profil[h], eNet = k * p.net, eAfg = k * p.afgift;
     el += eEl; tillaeg += eTil; net += eNet; afgift += eAfg; kwh += k;
     const mk = maanedNoegle(t);
@@ -210,7 +227,8 @@ export function beregnProdukt(firma, produkt, forbrug, priser, valg = {}) {
   // Faste beløb pr. måned tælles i kalendermåneder: en hel august er én måned.
   let antalMdr = 0;
   for (const [mk, n] of daekning) antalMdr += n / timerIMaaned(mk);
-  const abo = abonnement(produkt) * antalMdr;
+  const aboMd = abonnement(produkt, valg.aarsforbrug);
+  const abo = aboMd * antalMdr;
   const gebyr = betalingsgebyr(produkt, valg.betaling) * antalMdr;
   const faelles = (valg.netabonnement || 0) * antalMdr; // netselskab + Energinet, ens for alle
   const exMoms = el + tillaeg + net + afgift + abo + gebyr + faelles;
@@ -223,7 +241,7 @@ export function beregnProdukt(firma, produkt, forbrug, priser, valg = {}) {
     // Det, der skiller aftalerne ad: tillæg, abonnement og gebyrer (inkl. moms)
     aftaleDel: (tillaeg + abo + gebyr + (fast ? el : 0)) * (1 + MOMS),
     snitTillaeg: kwh ? tillaeg / kwh : 0,
-    abonnementMd: abonnement(produkt), gebyrMd: betalingsgebyr(produkt, valg.betaling),
+    abonnementMd: aboMd, gebyrMd: betalingsgebyr(produkt, valg.betaling),
     binding: produkt.bindingPeriod || null,
     intro: !!produkt.introductoryOffer,
     oprettelse: produkt.creationFee ?? null,
@@ -244,7 +262,7 @@ export function sammenlign(firmaer, forbrug, priser, valg = {}) {
     for (const p of f.products || []) {
       const grund = produktStatus(f, p, aarsforbrug, valg);
       if (grund) { if (grund !== 'Salgsaftale') uden.push({ firma: f.name, produkt: p.name, grund }); continue; }
-      med.push(beregnProdukt(f, p, forbrug, priser, valg));
+      med.push(beregnProdukt(f, p, forbrug, priser, { ...valg, aarsforbrug }));
     }
   }
   med.sort((a, b) => a.ialt - b.ialt);

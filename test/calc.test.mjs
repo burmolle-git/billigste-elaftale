@@ -1,7 +1,7 @@
 // Kør med: node test/calc.test.mjs
 // Produkterne er Strømlignings egne data for Gasel og Modstrøm (hentet 12-12-2026).
 import assert from 'node:assert/strict';
-import { produktStatus, tillaegProfil, beregnProdukt, sammenlign, fraLokal, lokal, timerIMaaned, syntetiskForbrug, tilTimer, tilNutidspriser, tilfoejEkstra } from '../calc.js';
+import { abonnement, produktStatus, tillaegProfil, beregnProdukt, sammenlign, fraLokal, lokal, timerIMaaned, syntetiskForbrug, tilTimer, tilNutidspriser, tilfoejEkstra } from '../calc.js';
 import { tal, tidspunkt, laesMaaledata, csvTilRaekker, omraadeFraPostnr } from '../parse.js';
 
 const spotel = { id: 'modstroem_spotel', name: 'SpotEL', productType: 'variable', consumptionSurcharge: 0.34115, subscriptionMonthly: 15.2, feesMonthly: 0,
@@ -143,5 +143,40 @@ t('ekstra forbrug til ny elbil og varmepumpe', () => {
   assert.ok(jan > 5 * jul);
   const nat = tilfoejEkstra(f, 3000, 'elbil');
   assert.equal(nat.find(r => lokal(r.t).h === 12).kwh, f.find(r => lokal(r.t).h === 12).kwh);
+});
+
+// Tilføjet 14-12-2026 efter gennemgangen af regnemetoden.
+t('fastpris med prislinjer pr. område tælles kun én gang', () => {
+  const kvartal = { id: 'nrgi_kvartal', name: 'NRGi Kvartal', productType: 'fixed', fixedPrice: 1.30592, consumptionSurcharge: 0, subscriptionMonthly: 23.2, feesMonthly: 0,
+    prices: [ { name: 'Fast pris', amount: 0.896, region: 'DK1', toDate: '2026-09-30T22:00:00.000Z', enabled: true },
+      { name: 'Fast pris', amount: 1.30592, region: 'DK1', fromDate: '2026-09-30T22:00:00.000Z', enabled: true } ], fees: [] };
+  assert.deepEqual(tillaegProfil(kvartal, Date.parse('2026-12-14') / 1000, 'DK1'), new Array(24).fill(0));
+  const t0 = fraLokal(2026, 11, 1), forbrug = [{ t: t0, kwh: 10 }];
+  const r = beregnProdukt({ name: 'NRGi' }, kvartal, forbrug, new Map([[t0, { spot: 2, net: 0.2, afgift: 0.008 }]]), { omraade: 'DK1' });
+  assert.ok(Math.abs(r.dele.el + r.dele.tillaeg - 13.0592) < 1e-9);
+});
+t('prisloft på spotprisen bruges', () => {
+  const loft = { name: 'Prisloft', productType: 'variable', consumptionSurcharge: 0.4, subscriptionMonthly: 0, feesMonthly: 0,
+    prices: [ { name: 'Spotpris', amount: null, variable: true, maxPrice: 2.21856, region: 'DK1', enabled: true } ], fees: [] };
+  const t0 = fraLokal(2026, 11, 1);
+  const r = beregnProdukt({ name: 'EWII' }, loft, [{ t: t0, kwh: 1 }], new Map([[t0, { spot: 4, net: 0, afgift: 0 }]]), { omraade: 'DK1' });
+  assert.ok(Math.abs(r.dele.el - 2.21856) < 1e-9);
+});
+t('fast månedspris med forbrugsgrænse sorteres fra', () => {
+  const lejl = { name: 'Lejlighed', productType: 'variable', consumptionSurcharge: -1.12, prices: [ { name: 'Spotpris', amount: null, fromConsumption: 3000 },
+    { name: 'Nulpris indtil 250 kWh', amount: -1.12, toConsumption: 3000 } ], fees: [] };
+  assert.match(produktStatus({ name: 'ENLY' }, lejl, 2000), /forbrugsgrænse/);
+});
+t('abonnement efter årsforbrug', () => {
+  const trin = { subscriptionMonthly: 14.4, fees: [ { feeType: 'subscription', amount: 14.4, frequency: 'monthly', toYearlyConsumption: 5001 },
+    { feeType: 'subscription', amount: 30.4, frequency: 'monthly', fromYearlyConsumption: 5001, toYearlyConsumption: 8001 } ] };
+  const n = (a, b) => assert.ok(Math.abs(a - b) < 1e-9);
+  n(abonnement(trin, 3000), 14.4); n(abonnement(trin, 6000), 30.4); n(abonnement(trin), 14.4);
+  n(abonnement(spotel, 6000), 15.2);
+});
+t('tillæg, der varierer over døgnet, følger timen', () => {
+  const p = tillaegProfil(spotel, Date.parse('2026-12-14') / 1000);
+  assert.ok(Math.abs(p[3] - 0.155) < 1e-9 && Math.abs(p[18] - 0.7994) < 1e-9);
+  assert.ok(Math.abs(p.reduce((a, b) => a + b, 0) / 24 - 0.34115) < 1e-9);
 });
 console.log(`\n${ok} test bestået`);

@@ -93,7 +93,7 @@ PRODUKT_FELTER = ["id", "name", "productType", "fixedPriceKind", "fixedPrice", "
                   "introductoryOffer", "introductoryOfferConditions", "existingCustomersOnly",
                   "excludeInComparison", "disabled", "unverified", "minConsumption", "maxConsumption",
                   "paymentType", "paymentFrequency", "resolution", "link", "updated", "remarks",
-                  "prices", "fees", "region"]
+                  "prices", "fees", "region", "liveViewOnly", "comparisonOnly"]
 
 
 def hent_katalog():
