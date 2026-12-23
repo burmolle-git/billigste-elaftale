@@ -179,6 +179,10 @@ export function produktStatus(firma, produkt, aarsforbrug, valg = {}) {
   if (!valg.binding && produkt.bindingPeriod) return 'Binding (slået fra i filteret)';
   if (!valg.intro && produkt.introductoryOffer) return 'Introtilbud (slået fra i filteret)';
   if (!valg.fraraadede && firma.avoid) return 'Strømligning fraråder selskabet';
+  // Brugerens krav til selskabet
+  if (valg.kunBagud && produkt.paymentType === 'advance') return 'Betaling forud eller aconto (du har valgt kun bagudbetaling)';
+  if (valg.minScore != null && typeof firma.complianceScore === 'number' && firma.complianceScore < valg.minScore)
+    return `Strømligning giver selskabet ${firma.complianceScore} point (du har valgt mindst ${valg.minScore})`;
   return null;
 }
 

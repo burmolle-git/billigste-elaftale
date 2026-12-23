@@ -179,4 +179,18 @@ t('tillæg, der varierer over døgnet, følger timen', () => {
   assert.ok(Math.abs(p[3] - 0.155) < 1e-9 && Math.abs(p[18] - 0.7994) < 1e-9);
   assert.ok(Math.abs(p.reduce((a, b) => a + b, 0) / 24 - 0.34115) < 1e-9);
 });
+
+// Tilføjet 23-12-2026: brugerens krav til selskabet.
+t('krav: kun bagudbetaling og mindste score', () => {
+  const p = { name: 'X', productType: 'variable', paymentType: 'advance', prices: [], fees: [] };
+  const q = { ...p, paymentType: 'consumption' };
+  const f = { name: 'F', complianceScore: 40 }, g = { name: 'G', complianceScore: 90 };
+  assert.match(produktStatus(g, p, 3000, { kunBagud: true }), /forud/);
+  assert.equal(produktStatus(g, q, 3000, { kunBagud: true }), null);
+  assert.equal(produktStatus(g, p, 3000, {}), null);
+  assert.match(produktStatus(f, q, 3000, { minScore: 50 }), /40 point/);
+  assert.equal(produktStatus(g, q, 3000, { minScore: 80 }), null);
+  assert.equal(produktStatus(f, q, 3000, { minScore: null }), null);
+  assert.equal(produktStatus({ name: 'U' }, q, 3000, { minScore: 50 }), null); // ingen score: ikke sorteret fra
+});
 console.log(`\n${ok} test bestået`);

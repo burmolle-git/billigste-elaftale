@@ -292,3 +292,13 @@ p .tekstknap[data-meld-fejl] { padding: 0; }
 .omdoemme-boks .knapper { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .knap.trustpilot { border: 2px solid var(--groen); color: var(--groen); }
 .knap.trustpilot span { color: var(--gul); font-size: 1.15em; margin-right: 4px; }
+
+/* Mine krav til elselskabet */
+.krav-boks { border: 1px solid var(--linje); border-radius: var(--r); padding: 10px 16px 6px; margin: 0 0 18px; background: var(--flade, #fff); }
+.krav-boks legend { font-weight: 700; padding: 0 6px; }
+.krav-valg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.krav-valg select { font: inherit; padding: 4px 8px; }
+.krav-linje { margin-top: 0; }
+.minus { color: #8a3b12; }
+.krav-flueben { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 10px; }
+.krav-flueben input { margin-top: .35em; width: 1.1em; height: 1.1em; }

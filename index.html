@@ -8,7 +8,7 @@
 <title>Billigste elaftale</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2316324F'/%3E%3Cpath d='M18 5 9 18h6l-2 9 9-13h-6z' fill='%23F2B705'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 
@@ -239,6 +239,21 @@
   <!-- TRIN 5 -->
   <section class="trin" data-trin="5" hidden>
     <h2>Din billigste elaftale</h2>
+    <fieldset class="krav-boks">
+      <legend>Mine krav til elselskabet</legend>
+      <label class="krav-valg krav-flueben"><input type="checkbox" id="kunBagud"> <span>Kun aftaler, hvor jeg betaler bagud for det, jeg har brugt <span class="lille">(ingen forudbetaling eller aconto)</span></span></label>
+      <label class="krav-valg">Selskabets score hos Strømligning
+        <select id="minScore">
+          <option value="">Alle selskaber</option>
+          <option value="50" selected>Mindst 50 point</option>
+          <option value="80">Mindst 80 point</option>
+        </select>
+      </label>
+      <details class="hjaelp"><summary>Hvad betyder det?</summary>
+        <p>Betaler du forud eller aconto, opkræver selskabet penge, før du har brugt strømmen. Går det galt hos selskabet, er det dine penge, der står hos dem. Betaler du bagud, betaler du kun for det, du faktisk har brugt.</p>
+        <p>Strømligning giver hvert elselskab point for, hvordan de opfører sig. Der er pluspoint for fx tydelige priser og ordentlige regninger og minuspoint for fx skjulte udgifter, vildledende markedsføring eller uopfordret telefonsalg. 100 er det højeste, og et selskab kan godt få under 0. Ved hvert selskab i listen kan du se, hvad det har fået minuspoint for.</p>
+      </details>
+    </fieldset>
     <div id="resultat" aria-live="polite"></div>
     <details class="hjaelp filtre-boks"><summary>Vis flere slags aftaler</summary>
       <div class="felter filtre">
@@ -289,6 +304,6 @@
     <p><a href="metode.html">Sådan regner siden, og hvem står bag</a>. Har du fundet en fejl? <button class="tekstknap" data-meld-fejl>Meld en fejl</button>.</p>
   </footer>
 </main>
-<script type="module" src="app.js?v=15"></script>
+<script type="module" src="app.js?v=16"></script>
 </body>
 </html>

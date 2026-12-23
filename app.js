@@ -1,7 +1,7 @@
 // Billigste elaftale: guiden i fem trin. Alt regnes i browseren.
-import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=15';
-import * as stat from './statistik.js?v=15';
-import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=15';
+import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=16';
+import * as stat from './statistik.js?v=16';
+import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=16';
 
 const PDFJS = new URL('./vendor/pdfjs/pdf.min.mjs', import.meta.url).href; // pdf.js 4.10.38, Apache 2.0
 const PDFJS_WORKER = new URL('./vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
@@ -56,8 +56,9 @@ async function start() {
   // Gendan valg fra sidste besøg
   if (gem('postnr')) $('#postnr').value = gem('postnr');
   saetOmraade(gem('omraade') || omraadeFraPostnr($('#postnr').value) || null, false);
-  for (const id of ['h_elbil', 'h_sol', 'h_batteri', 'h_varme', 'intro', 'binding', 'fastpris', 'fraraadede'])
+  for (const id of ['h_elbil', 'h_sol', 'h_batteri', 'h_varme', 'intro', 'binding', 'fastpris', 'fraraadede', 'kunBagud'])
     if (gem(id) === '1') $('#' + id).checked = true;
+  if (gem('minScore') != null && $(`#minScore option[value="${gem('minScore')}"]`)) $('#minScore').value = gem('minScore');
   if (gem('elbil')) { const r = $(`input[name=elbil][value="${gem('elbil')}"]`); if (r) r.checked = true; }
   if (gem('betaling') != null) $('#betaling').value = gem('betaling');
   if (gem('netabo')) $('#netabo').value = gem('netabo');
@@ -118,8 +119,9 @@ async function start() {
   if (location.hash === '#meld-fejl') setTimeout(aabnFejl, 300);
 
   // Trin 5
-  for (const id of ['intro', 'binding', 'fastpris', 'fraraadede'])
-    $('#' + id).addEventListener('change', () => { gem(id, $('#' + id).checked ? '1' : '0'); beregn(); });
+  for (const id of ['intro', 'binding', 'fastpris', 'fraraadede', 'kunBagud'])
+    $('#' + id).addEventListener('change', () => { gem(id, $('#' + id).checked ? '1' : '0'); stat.haendelse('krav-valgt', { valg: id + ':' + ($('#' + id).checked ? 'til' : 'fra') }); beregn(); });
+  $('#minScore').addEventListener('change', () => { gem('minScore', $('#minScore').value); stat.haendelse('krav-valgt', { valg: 'score:' + ($('#minScore').value || 'alle') }); beregn(); });
   $('#nulstil').addEventListener('click', () => { S.maalepunkter = []; S.fakturaer = []; visForbrug(); visFakturaer(); gaaTil(1); });
 
   // Navigation
@@ -510,7 +512,8 @@ function valgene() {
   return {
     betaling: $('#betaling').value, netabonnement: tal($('#netabo').value) || 0,
     fastpris: $('#fastpris').checked, binding: $('#binding').checked, fraraadede: $('#fraraadede').checked,
-    intro: $('#intro').checked, omraade: omraade()
+    intro: $('#intro').checked, omraade: omraade(),
+    kunBagud: $('#kunBagud').checked, minScore: $('#minScore').value === '' ? null : Number($('#minScore').value)
   };
 }
 
@@ -595,7 +598,7 @@ function klagerLink(navn) {
 }
 function omdoemme(x) {
   const dele = [];
-  if (x.score != null) dele.push(`<span class="score ${x.score >= 80 ? 'god' : x.score >= 60 ? 'middel' : 'svag'}" title="Strømlignings vurdering af lovlydighed, markedsføring og gennemsigtighed, 0 til 100">${x.score}</span>`);
+  if (x.score != null) dele.push(`<span class="score ${x.score >= 80 ? 'god' : x.score >= 60 ? 'middel' : 'svag'}" title="Strømlignings vurdering af lovlydighed, markedsføring og gennemsigtighed. Højst 100, og den kan blive negativ">${x.score}</span>`);
   dele.push(`<a data-stat="trustpilot-klik" data-stat-info="${esc(x.firma)}" href="${trustpilotLink(x.firma)}" target="_blank" rel="noopener">Trustpilot</a>`);
   dele.push(`<a data-stat="klager-klik" data-stat-info="${esc(x.firma)}" href="${klagerLink(x.firma)}" target="_blank" rel="noopener">Klager og domme</a>`);
   return dele.join(' ');
@@ -603,6 +606,12 @@ function omdoemme(x) {
 function faktorTekst(x) {
   const r = (x.faktorer || []).filter(f => f && f.reason).map(f => `${f.name || f.shortName}: ${f.reason}`);
   return r.length ? `<span class="advarsel">${esc(r.join('. '))}</span>` : '';
+}
+// Strømlignings minuspunkter med korte navne, fx "Skjulte udgifter". Bruges ved hvert selskab i resultatet.
+function minusTekst(x) {
+  const m = (x.faktorer || []).filter(f => f && typeof f.ratingFactor === 'number' && f.ratingFactor < 0)
+    .sort((a, b) => a.ratingFactor - b.ratingFactor).map(f => f.shortName || f.name);
+  return m.length ? `<span class="minus" title="Strømlignings minuspunkter til selskabet">Minus: ${esc([...new Set(m)].join(', '))}</span>` : '';
 }
 
 function skiftBoks(x, solceller) {
@@ -679,12 +688,16 @@ async function beregn() {
 function visResultat(res, g, valg, priser, mangler, salg, prisHistorik = priser) {
   const r = res.resultater;
   valg = { ...valg, aarsforbrug: res.aarsforbrug }; // abonnementer, der afhænger af årsforbruget
-  if (!r.length) { $('#resultat').innerHTML = '<p class="fejl">Ingen aftaler passede til filtrene.</p>'; return; }
+  const kravUd = { bagud: res.fravalgt.filter(x => x.grund.startsWith('Betaling forud')).length, score: res.fravalgt.filter(x => x.grund.includes('du har valgt mindst')).length };
+  const kravLinje = (kravUd.bagud || kravUd.score) ? `<p class="lille krav-linje">Ud fra dine krav til selskabet er ${[
+    kravUd.bagud ? `${kravUd.bagud} ${kravUd.bagud === 1 ? 'aftale' : 'aftaler'} med betaling forud` : '',
+    kravUd.score ? `${kravUd.score} ${kravUd.score === 1 ? 'aftale' : 'aftaler'} fra selskaber med for lav score` : ''].filter(Boolean).join(' og ')} sorteret fra. Du kan ændre kravene herover.</p>` : '';
+  if (!r.length) { $('#resultat').innerHTML = kravLinje + '<p class="fejl">Ingen aftaler passede til dine krav og filtre. Prøv at slække lidt på kravene herover.</p>'; return; }
   const timer = r[0].timerMedPris;
   const nu = nuvaerendeAftale();
   const nuRes = nu ? beregnProdukt(nu.f, nu.p, g.forbrug, priser, valg) : null;
   const bedst = r[0];
-  const html = [];
+  const html = [kravLinje];
 
   const besparelse = nuRes ? omregnTilAar(nuRes.ialt - bedst.ialt, timer) : null;
   stat.haendelse('resultat-vist', { grundlag: g.kilde, nuvaerende_kendt: !!nuRes,
@@ -761,7 +774,7 @@ function visResultat(res, g, valg, priser, mangler, salg, prisHistorik = priser)
       <td class="tal">${oere(x.snitTillaeg * 1.25)}/kWh</td>
       <td class="tal">${kr2(x.abonnementMd * 1.25)}/md</td>
       <td class="tal">${kr2(x.gebyrMd * 1.25)}/md</td>
-      <td class="lille">${omdoemme(x)}${noter.length ? '<br>' + noter.join(', ') : ''}${faktorTekst(x) ? '<br>' + faktorTekst(x) : ''}</td></tr>`);
+      <td class="lille">${omdoemme(x)}${noter.length ? '<br>' + noter.join(', ') : ''}${minusTekst(x) ? '<br>' + minusTekst(x) : ''}${faktorTekst(x) ? '<br>' + faktorTekst(x) : ''}</td></tr>`);
   }
   html.push(`</tbody></table></div>${vis.length > 10 ? '<p class="vis-alle"><button class="tekstknap" id="visAlle" data-stat="vis-alle-aftaler">Vis de 25 billigste</button></p>' : ''}<p class="lille">Tillæg er selskabets pris oven i spotprisen, i gennemsnit for dit forbrug. Tillæg, abonnement og gebyr er med moms.
     Det, der adskiller aftalerne, er tillæg, abonnement og gebyrer. Spotpris, transport og afgift er ens for alle.</p>`);
