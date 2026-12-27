@@ -52,7 +52,7 @@ En gratis API-nøgle fra Strømligning kan lægges som hemmelighed med navnet `S
 | `index.html`, `style.css` | siden og guiden |
 | `app.js` | guidens trin, filer, kontrol og resultat |
 | `filer.js` | hvad de indlagte filer giver tilsammen, uden at noget tæller dobbelt |
-| `figurer.js`, `ikon.svg` | æslet og boblerne, samme som på Take the load |
+| `figurer.js`, `ikon.svg` | huset, der vokser med svarene, og boblerne |
 | `calc.js` | beregningen (bruges også af testene) |
 | `parse.js` | læsning af elregninger og Eloverblik-filer, postnummer til prisområde |
 | `scripts/hent_data.py` | den natlige hentning |

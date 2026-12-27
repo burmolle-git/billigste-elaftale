@@ -1,9 +1,9 @@
 // Billigste elaftale: guiden i fem trin. Alt regnes i browseren.
-import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=17';
-import { samlMaalepunkter, samlFakturaer, maalerNoegle } from './filer.js?v=17';
-import { tegnLast, bobleHtml } from './figurer.js?v=17';
-import * as stat from './statistik.js?v=17';
-import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=17';
+import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=18';
+import { samlMaalepunkter, samlFakturaer, maalerNoegle } from './filer.js?v=18';
+import { tegnHus, bobleHtml } from './figurer.js?v=18';
+import * as stat from './statistik.js?v=18';
+import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=18';
 
 const PDFJS = new URL('./vendor/pdfjs/pdf.min.mjs', import.meta.url).href; // pdf.js 4.10.38, Apache 2.0
 const PDFJS_WORKER = new URL('./vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
@@ -80,7 +80,7 @@ async function start() {
 
   // Trin 2
   for (const id of ['h_elbil', 'h_sol', 'h_batteri', 'h_varme'])
-    $('#' + id).addEventListener('change', () => { gem(id, $('#' + id).checked ? '1' : '0'); visHjem(); last($('#' + id).closest('.flise')); });
+    $('#' + id).addEventListener('change', () => { gem(id, $('#' + id).checked ? '1' : '0'); visHjem(); visHus($('#' + id).closest('.flise')); });
   $$('input[name=elbil]').forEach(r => r.addEventListener('change', () => { gem('elbil', r.value); visHjem(); }));
   for (const id of ['n_elbil', 'n_sol', 'n_batteri', 'n_varme']) {
     if (gem(id) === '1') $('#' + id).checked = true;
@@ -118,7 +118,7 @@ async function start() {
   if (gem('egen') === '1') $('#nuvaerende').value = 'egen';
   visEgen();
   $('#kunRegninger').addEventListener('click', () => gaaTil(4));
-  $('#aarsforbrug').addEventListener('change', () => { gem('aarsforbrug', $('#aarsforbrug').value); last($('#aarsforbrug').parentElement); });
+  $('#aarsforbrug').addEventListener('change', () => { gem('aarsforbrug', $('#aarsforbrug').value); visHus($('#aarsforbrug').parentElement); });
   if (gem('aarsforbrug')) $('#aarsforbrug').value = gem('aarsforbrug');
   $$('input[name="vej"]').forEach(r => r.addEventListener('change', () => { gem('vej', r.value); visVej(); $('.fejlbesked')?.remove(); stat.haendelse('forbrug-vej', { vej: r.value, mobil: erMobil() }); }));
   const vej = gem('vej') || (tal($('#aarsforbrug').value) > 0 ? 'skoen' : null);
@@ -144,7 +144,7 @@ async function start() {
   stat.start();
   window.addEventListener('pagehide', () => stat.haendelse('forlod-siden', { trin: S.trin, sekunder: Math.round((Date.now() - S.trinStart) / 1000) }));
   document.addEventListener('click', e => { const k = e.target.closest('[data-til]'); if (k) gaaTil(+k.dataset.til); });
-  last();
+  visHus();
   gaaTil(1);
   visStatus();
 }
@@ -219,7 +219,7 @@ function gaaTil(n, fraKnap = false) {
     if (+b.dataset.gaa === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
   });
   $('#tilbageTop').hidden = n === 1;
-  if (n !== 5) last();
+  if (n !== 5) visHus();
   $('#trintaeller').textContent = `Trin ${n} af 5`;
   if (n === 4) kontrol();
   if (n === 5) beregn();
@@ -239,15 +239,15 @@ function visFejl(trin, tekst) {
   p.textContent = tekst;
 }
 
-// Æslet bærer det, man har fortalt og lagt ind.
-function last(fra, ekstra = []) {
+// Huset øverst viser det, man har fortalt og lagt ind.
+function visHus(fra, ekstra = []) {
   const ud = omraade() ? ['hus'] : [];
   for (const x of ['elbil', 'sol', 'batteri', 'varme']) if ($('#h_' + x).checked) ud.push(x);
   const ok = S.filer.filter(f => f.status === 'ok');
   ud.push(...ok.filter(f => f.mp).map(() => 'forbrug'));
   if (!ok.some(f => f.mp) && tal($('#aarsforbrug').value) > 0) ud.push('tal');
   ud.push(...ok.filter(f => f.faktura).map(() => 'regning'), ...ekstra);
-  tegnLast(ud, fra);
+  tegnHus(ud, fra);
 }
 
 // Kort besked nederst på skærmen, evt. med en knap.
@@ -269,7 +269,7 @@ function saetOmraade(o) {
   $$('input[name=omraade]').forEach(r => { r.checked = r.value === o; });
   gem('omraade', o);
   $('.fejlbesked')?.remove();
-  fyldNet(); visOmraade(); last($('#omraadeSvar'));
+  fyldNet(); visOmraade(); visHus($('#omraadeSvar'));
 }
 
 function visOmraade() {
@@ -409,7 +409,7 @@ function opdaterFiler(nyId) {
   const m = samlMaalepunkter(ok, S.art), r = samlFakturaer(ok);
   S.maalepunkter = m.maalepunkter; S.fakturaer = r.fakturaer; S.dobbelt = m.dobbelt; S.dobbeltRegning = r.dobbelt;
   visFiler();
-  last(nyId ? $$(`li[data-fil="${nyId}"]`).find(li => li.offsetParent) : null);
+  visHus(nyId ? $$(`li[data-fil="${nyId}"]`).find(li => li.offsetParent) : null);
   kontrol();
 }
 
@@ -799,11 +799,11 @@ function visResultat(res, g, valg, priser, mangler, salg, prisHistorik = priser)
   const nu = nuvaerendeAftale(), nuRes = nu ? beregnProdukt(nu.f, nu.p, g.forbrug, priser, valg) : null;
   const besparelse = nuRes ? aar(nuRes.ialt - bedst.ialt) : null, skift = nuRes && besparelse >= 50;
   stat.haendelse('resultat-vist', { grundlag: g.kilde, nuvaerende_kendt: !!nuRes, besparelse: besparelse == null ? 'ukendt' : besparelse < 100 ? 'under 100' : besparelse < 500 ? '100-500' : besparelse < 1500 ? '500-1500' : 'over 1500' });
-  const nuNavn = nu ? (nu.f.slug === 'egen' ? 'din aftale i dag' : `${nu.f.name}, ${nu.p.name}`) : '';
+  const nuNavn = nu ? (nu.f.slug === 'egen' ? 'Aftalen, du selv skrev ind' : `${nu.f.name}, ${nu.p.name}`) : '';
   if (skift) tale(`Du kan spare ${kr(besparelse)} om året`, `Skift til ${esc(bedst.firma)}. Det er den billigste aftale for dig.`);
   else if (nuRes) tale('Bliv, hvor du er', 'Du har allerede en af de billigste aftaler, så det kan ikke betale sig at skifte.');
   else tale(`${esc(bedst.firma)} er billigst for dig`, `Cirka ${kr(aar(bedst.ialt))} om året.`);
-  last(null, ['penge']);
+  visHus(null, [skift ? 'penge' : 'svar']);
 
   const html = [], solceller = g.produktion.length > 0 || $('#h_sol').checked;
   if (nuRes) html.push(`<div class="plade"><dl class="par stort"><div><dt>I dag<br><small>${esc(nuNavn)}</small></dt><dd>${kr(aar(nuRes.ialt))}</dd></div>

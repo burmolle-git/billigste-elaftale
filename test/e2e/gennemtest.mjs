@@ -23,16 +23,16 @@ async function ny(kl, opt = {}) {
   s.laeg = async (felt, ...f) => { await s.setInputFiles(`[data-filer=${felt}]`, f.map(x => F + x)); await s.waitForFunction(() => !document.querySelector('li.laeser'), null, { timeout: 60000 }); await s.waitForTimeout(300); };
   s.antal = felt => s.locator(`#${felt}Liste li`).count();
   s.resultat = () => s.waitForSelector('#aftaler li', { timeout: 60000 });
-  s.last = () => s.locator('#last .boble').count();
+  s.har = () => s.evaluate(() => document.querySelector('#scene').dataset.har || '');
   return s;
 }
 
 { // Telefon med filer, dobbelte filer og fjernede filer
   const s = await ny('filer');
   await s.videre(); tjek('postnummer kræves', await s.trin() === 1 && await s.isVisible('.fejlbesked'));
-  await s.skud('start'); await s.fill('#postnr', '9530'); tjek('9530 er Vest og N1', /Vestdanmark.*N1/s.test(await s.t('#omraadeSvar'))); await s.skud('postnr');
+  tjek('huset sover først', !await s.locator('#scene.vaagen').count()); await s.skud('start'); await s.fill('#postnr', '9530'); tjek('og vågner, når man skriver sit postnummer', await s.locator('#scene.vaagen').count()); tjek('9530 er Vest og N1', /Vestdanmark.*N1/s.test(await s.t('#omraadeSvar'))); await s.skud('postnr');
   await s.videre(); await s.click('.flise:has(#h_sol)'); await s.click('.flise:has(#h_elbil)'); await s.check('#n_elbil'); await s.fill('#ny_km', '15000'); await s.press('#ny_km', 'Tab');
-  tjek('km regnes om', /3\.000 kWh/.test(await s.t('#ny_km_tekst'))); await s.waitForTimeout(600); tjek('hus, elbil og sol i kurven', await s.last() === 3, await s.last()); await s.skud('hjem');
+  tjek('km regnes om', /3\.000 kWh/.test(await s.t('#ny_km_tekst'))); await s.waitForTimeout(600); tjek('huset har fået elbil og solceller', await s.har() === 'hus elbil sol' && await s.locator('.del.til').count() === 2, await s.har()); await s.skud('hjem');
   await s.uncheck('#n_elbil'); await s.videre(); await s.videre(); tjek('trin 3 kræver et valg', await s.trin() === 3); await s.click('.flise:has([value=fil])');
   await s.laeg('forbrug', 'Meterdata.xlsx'); tjek('besked om, at filen er lagt ind', (await s.t('#melding')).includes('Meterdata.xlsx er lagt ind')); const foerste = await s.t('#forbrugListe li small'); tjek('filen vises med købt og solgt', /Du købte.*Du solgte/s.test(foerste), foerste);
   const fri = await s.evaluate(() => { const r = document.querySelector('#forbrugListe li').getBoundingClientRect(), m = document.querySelector('#melding').getBoundingClientRect(); return r.top >= 0 && r.bottom <= m.top; }); tjek('beskeden dækker ikke filen', fri);
@@ -59,7 +59,7 @@ async function ny(kl, opt = {}) {
 }
 { // Skøn, egen aftale, computer
   const s = await ny('skoen', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-  await s.fill('#postnr', '9530'); await s.press('#postnr', 'Enter'); await s.videre(); await s.skud('valg'); await s.click('.flise:has([value=skoen])'); await s.fill('#aarsforbrug', '6300'); await s.videre(); await s.waitForTimeout(600); tjek('hus og tal i kurven', await s.last() === 2);
+  await s.fill('#postnr', '9530'); await s.press('#postnr', 'Enter'); await s.videre(); await s.skud('valg'); await s.click('.flise:has([value=skoen])'); await s.fill('#aarsforbrug', '6300'); await s.videre(); await s.waitForTimeout(600); tjek('huset har fået en måler', await s.har() === 'hus tal');
   await s.selectOption('#nuvaerende', 'egen'); await s.fill('#egenTillaeg', '10'); await s.fill('#egenAbo', '28,5'); await s.press('#egenAbo', 'Tab'); await s.skud('egen-aftale'); await s.videre(); await s.resultat();
   tjek('egen aftale giver en besparelse', /Du kan spare/.test(await s.t('#resTale'))); const egen = await s.t('#aftaler li.nu .beloeb b'); await s.skud('resultat');
   await s.click('[data-gaa="4"]'); const v = await s.evaluate(() => [...document.querySelector('#nuvaerende').options].find(o => /^AURA.*FlexEl$/i.test(o.text))?.value); await s.selectOption('#nuvaerende', v); await s.videre(); await s.resultat(); /* 21 kr. + 7,50 kr. i gebyr */ tjek('egen aftale regnes som FlexEl med samme tal', egen === await s.t('#aftaler li.nu .beloeb b'), egen);

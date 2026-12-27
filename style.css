@@ -1,4 +1,4 @@
-/* Billigste elaftale. Samme æsel og samme farver som "Take the load". Gabarito: SIL Open Font License, se fonts/. */
+/* Billigste elaftale. Samme farver og form som "Take the load", men med sit eget hus. Gabarito: SIL Open Font License, se fonts/. */
 @font-face { font-family: Gabarito; src: url(fonts/gabarito.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
 /* Himmel og eng følger døgnet, se figurer.js. Pladerne er hvide, og farverne bor i boblerne. */
 :root { --himmel: #bfe6ff; --jord: #cdeeb4; --plade: #fff; --lys: #ffffff8c; --felt: #f4f1f8; --tekst: #2b1d3d; --dus: #5f5274; --koral: #ff8a6b;
@@ -31,7 +31,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--tekst); outline-offset: 3px; }
 
-/* Toppen: trin og æslet */
+/* Toppen: trin og huset */
 .top { background: var(--himmel); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 52px; padding: env(safe-area-inset-top) max(8px, calc(50% - 282px)) 0; }
 .top .stille { justify-self: start; }
 #trinliste { grid-column: 2; display: flex; }
@@ -39,22 +39,28 @@ a { color: inherit; text-underline-offset: 3px; }
 #trinliste button::before { content: ""; width: 11px; height: 11px; border-radius: 9px; background: var(--tekst); opacity: .25; transition: width .25s, opacity .25s; }
 #trinliste .faerdig::before { opacity: .65; }
 #trinliste .aktiv::before { width: 28px; background: var(--koral); opacity: 1; }
-#scene { height: 158px; overflow: hidden; background: var(--himmel); flex: none; }
-#scene > svg { display: block; height: 100%; margin: auto; max-width: 100%; overflow: visible; transform: translateX(-34px); }
+#scene { height: 176px; overflow: hidden; background: var(--himmel); flex: none; }
+#scene > svg { display: block; height: 100%; width: 100%; overflow: visible; }
 .bakke { fill: var(--jord); } .slagskygge { fill: #2b1d3d; opacity: .13; }
-#aesel { transform-origin: 176px 192px; }
-.oeje { transform-origin: 258px 64px; animation: blink 6s infinite; } .oere { transform-origin: 252px 52px; animation: oere 7s infinite; }
-.bag { animation-delay: -.1s; } .hale { transform-origin: 106px 122px; animation: hale 5s ease-in-out infinite; }
-@keyframes blink { 0%, 95%, 100% { transform: none } 97.5% { transform: scaleY(.08) } }
-@keyframes oere { 0%, 86%, 94%, 100% { transform: none } 89% { transform: rotate(13deg) } 91.5% { transform: rotate(-5deg) } }
-@keyframes hale { 0%, 60%, 100% { transform: none } 70% { transform: rotate(14deg) } 80% { transform: rotate(-6deg) } }
+.lys { fill: #ffd94f; } [data-tid=nat] .lys { fill: #fffbe0; } .sky { fill: #fff; opacity: .75; } .moelle { fill: #fff; opacity: .9; } .lille-moelle { opacity: .6; }
+@media (prefers-color-scheme: dark) { .lys { fill: #fffbe0; } .sky { opacity: .13; } .moelle { opacity: .45; } .lille-moelle { opacity: .3; } }
+.vinger { animation: drej 9s linear infinite; } .langsom { animation-duration: 13s; } [data-del=varme] .vinger { animation-duration: 2.5s; } .viser { animation: drej 4s linear infinite; }
+@keyframes drej { to { transform: rotate(360deg); } }
+#huset { transform-origin: 184px 187px; }
+.rude { fill: #cdeeff; transition: fill .6s; } [data-tid=aften] .rude, [data-tid=nat] .rude, .glad .rude { fill: #fff3a6; } @media (prefers-color-scheme: dark) { .rude { fill: #ffe98a; } }
+.laag { transform-origin: 184px 125px; transition: transform .5s cubic-bezier(.3, 1.4, .5, 1); } .vaagen .laag { transform: scaleY(.1); animation: blink 7s 2s infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(.1); } 97% { transform: scaleY(1); } }
+.roeg circle { fill: #fff; opacity: 0; } .vaagen .roeg circle { animation: roeg 5s ease-out infinite; } .roeg circle:nth-child(2) { animation-delay: 1.6s !important; } .roeg circle:nth-child(3) { animation-delay: 3.2s !important; }
+@keyframes roeg { 0% { opacity: 0; transform: none; } 15% { opacity: .7; } 100% { opacity: 0; transform: translate(22px, -34px); } }
+.fugl { transform-origin: 296px 97px; animation: vip-fugl 6s ease-in-out infinite; } @keyframes vip-fugl { 0%, 70%, 100% { transform: none; } 76% { transform: rotate(-9deg); } 82% { transform: rotate(5deg); } }
+.del { opacity: 0; transform: scale(.3); transform-box: fill-box; transform-origin: 50% 100%; transition: transform .45s cubic-bezier(.3, 1.8, .5, 1), opacity .15s; } .del.til { opacity: 1; transform: none; }
 .boble { flex: none; width: 48px; height: 48px; overflow: visible; }
 .boble path { fill: none; stroke: #2b1d3d; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .flyver { position: fixed; z-index: 5; transform-origin: 0 0; pointer-events: none; }
 
-/* Det, æslet siger, og pladerne */
+/* Det, huset siger, og pladerne */
 .tale { position: relative; background: var(--plade); border-radius: 26px; padding: 16px 22px 18px; margin-bottom: 14px; }
-.tale::before { content: ""; position: absolute; top: -13px; left: calc(50% + 14px); border: solid transparent; border-width: 0 13px 15px 5px; border-bottom-color: var(--plade); }
+.tale::before { content: ""; position: absolute; top: -13px; left: calc(50% - 6px); border: solid transparent; border-width: 0 13px 15px 5px; border-bottom-color: var(--plade); }
 .tale p { margin: 6px 0 0; color: var(--dus); }
 .plade, .metode .trin { background: var(--plade); border: 0; border-radius: 26px; padding: 20px; margin: 0 0 14px; min-width: 0; }
 .plade > :last-child { margin-bottom: 0; }
@@ -166,4 +172,4 @@ footer { margin: 34px 6px 0; font-size: 15px; color: var(--dus); } footer p { ma
 @media (prefers-color-scheme: light) { footer { color: #4a3f5c; } }
 .metode { padding-top: 28px; } .metode h1 { margin: 0 6px 8px; } .metode > p { margin-inline: 6px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-@media (max-width: 350px) { #scene > svg { transform: translateX(-62px); } .tale::before { left: calc(50% - 14px); } .to { grid-template-columns: 1fr; } }
+@media (max-width: 350px) { .to { grid-template-columns: 1fr; } }

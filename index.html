@@ -8,7 +8,7 @@
 <title>Billigste elaftale</title>
 <link rel="icon" href="ikon.svg">
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 
@@ -18,25 +18,33 @@
     <button data-gaa="1" aria-label="Trin 1: Hvor bor du?"></button><button data-gaa="2" aria-label="Trin 2: Dit hjem"></button><button data-gaa="3" aria-label="Trin 3: Dit forbrug"></button><button data-gaa="4" aria-label="Trin 4: Dine regninger"></button><button data-gaa="5" aria-label="Trin 5: Resultat"></button>
   </div>
 </nav>
-<div id="scene" aria-hidden="true"><svg viewBox="0 0 360 214">
+<div id="scene" aria-hidden="true"><svg viewBox="0 0 360 214" preserveAspectRatio="xMidYMax">
+  <circle class="lys" cx="62" cy="50" r="17"/>
+  <g class="sky"><path d="M250 38a10 10 0 0110-10 14 14 0 0126-2 9 9 0 015 17h-32a9 9 0 01-9-5z"/><path d="M84 74a7 7 0 017-7 10 10 0 0119-1 6 6 0 013 12H91a7 7 0 01-7-4z"/></g>
+  <!-- Vindmøller bagved -->
+  <g class="moelle"><path d="M22 184l2-84h3l2 84z"/><g class="vinger" style="transform-origin:25.5px 100px"><path d="M25.5 100l-2.5-9 2.5-27 2.5 27zM25.5 100l9 2.3 22 15.7-24.6-11.4zM25.5 100l-6.5 6.7-24.6 11.3 22-15.7z"/></g></g>
+  <g class="moelle lille-moelle"><path d="M-30 184l1.5-58h2l1.5 58z"/><g class="vinger langsom" style="transform-origin:-27.5px 126px"><path d="M-27.5 126l-1.7-6 1.7-19 1.7 19zM-27.5 126l6.3 1.6 15.5 11-17.2-8zM-27.5 126l-4.6 4.6-17.2 8 15.5-11z"/></g></g>
   <path class="bakke" d="M-2000 214V196Q176 168 2400 196V214z"/>
-  <ellipse class="slagskygge" cx="176" cy="192" rx="84" ry="7"/>
-  <g id="aesel">
-    <g class="hale"><path d="M106 122Q88 130 90 152" fill="none" stroke="#a99bc0" stroke-width="7" stroke-linecap="round"/><path d="M90 146q-9 10-3 22 10-4 9-20z" fill="#4a3a63"/></g>
-    <path d="M131 146h17v40a6 6 0 01-6 6h-5a6 6 0 01-6-6zM190 146h17v40a6 6 0 01-6 6h-5a6 6 0 01-6-6z" fill="#8f80aa"/>
-    <path d="M194 128L236 78" stroke="#b7aacb" stroke-width="38" stroke-linecap="round"/>
-    <rect x="102" y="102" width="122" height="66" rx="33" fill="#b7aacb"/><path d="M116 152q44 26 94 0-10 16-28 16h-40q-18 0-26-16z" fill="#e9e1f1"/>
-    <path d="M112 144h17v42a6 6 0 01-6 6h-5a6 6 0 01-6-6zM207 144h17v42a6 6 0 01-6 6h-5a6 6 0 01-6-6z" fill="#b7aacb"/><path d="M112 180h17v6a6 6 0 01-6 6h-5a6 6 0 01-6-6zM207 180h17v6a6 6 0 01-6 6h-5a6 6 0 01-6-6z" fill="#4a3a63"/>
-    <path d="M128 102h64l5 30q-37 12-74 0z" fill="#ff7a59"/><path d="M124 125q36 11 72 0l1 7q-37 12-74 0z" fill="#ffd94f"/>
-    <g id="last"></g>
-    <path d="M118 76h84l-7 30a6 6 0 01-6 4h-58a6 6 0 01-6-4z" fill="#d99a4e"/><path d="M115 72h90a4 4 0 010 9h-90a4 4 0 010-9z" fill="#f0b566"/><path d="M124 91h72M127 100h66" stroke="#b97c37" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M214 98q-6-30 20-50l8 10q-16 16-12 40z" fill="#4a3a63"/>
-    <g class="oere bag"><path d="M236 54q-16-26-6-46 16 14 18 42z" fill="#8f80aa"/></g>
-    <rect x="222" y="46" width="78" height="44" rx="22" fill="#b7aacb"/><path d="M276 46h4a22 22 0 010 44h-4q-10-22 0-44z" fill="#efe7f4"/>
-    <g class="oere"><path d="M246 52q-8-30 8-48 14 20 6 48z" fill="#b7aacb"/><path d="M250 44q-3-18 4-28 6 12 2 28z" fill="#ffb3c4"/></g>
-    <g class="oeje"><circle cx="258" cy="64" r="8.5" fill="#fff"/><circle cx="260.5" cy="64.5" r="4.6" fill="#2b1d3d"/><circle cx="262" cy="62.5" r="1.5" fill="#fff"/></g>
-    <circle cx="291" cy="62" r="2.2" fill="#4a3a63"/><path d="M276 78q9 6 17-1" fill="none" stroke="#4a3a63" stroke-width="2.6" stroke-linecap="round"/><circle cx="264" cy="79" r="5" fill="#ffb3c4" opacity=".8"/>
+  <!-- Elmasten og ledningen til huset -->
+  <g fill="none" stroke="#6b5b84" stroke-linecap="round"><path d="M338 186V74M326 84h24" stroke-width="5"/><path d="M226 84Q286 112 328 82M348 82Q900 190 2000 40" stroke-width="2"/></g>
+  <g class="fugl"><path d="M289 90q0-9 8-9 7 0 7 7 0 8-9 8l-10 4z" fill="#5a86d8"/><path d="M304 87l5 1.5-5 1.5z" fill="#ffb84d"/><circle cx="299.5" cy="86.5" r="1.2" fill="#2b1d3d"/></g>
+  <ellipse class="slagskygge" cx="184" cy="188" rx="82" ry="6"/>
+  <!-- Huset. Vinduerne er øjnene: de er lukkede, til man har skrevet, hvor man bor. -->
+  <g id="huset">
+    <g class="roeg"><circle cx="222" cy="40" r="5"/><circle cx="222" cy="40" r="5"/><circle cx="222" cy="40" r="5"/></g>
+    <path d="M214 50h16v34h-16z" fill="#d9694c"/><path d="M211 46h22v7h-22z" fill="#fff"/>
+    <path d="M122 106h124v81H122z" fill="#ffcf5c"/><path d="M122 176h124v11H122z" fill="#5a4a72"/>
+    <path d="M136 62h96a6 6 0 015 3l22 40a4 4 0 01-4 6H113a4 4 0 01-4-6l22-40a6 6 0 015-3z" fill="#f0704f"/><path d="M127 78h114M120 92h128" stroke="#d9573a" stroke-width="2.5" stroke-linecap="round"/><path d="M110 107h148v5H110z" fill="#fff"/>
+    <g class="del" data-del="sol"><path d="M143 67h50l3 32h-60z" fill="#2f4f9e"/><path d="M160 67l-3 32M177 67l1.5 32M140.5 78h54M138.5 88h57" stroke="#8fb4ff" stroke-width="1.8"/></g>
+    <g class="vindue"><path d="M130 122h28v30h-28zM210 122h28v30h-28z" fill="#fff"/><path class="rude" d="M133 125h22v24h-22zM213 125h22v24h-22z"/><g class="laag"><path d="M133 125h22v24h-22zM213 125h22v24h-22z" fill="#d98f2b"/><path d="M133 131h22M133 137h22M133 143h22M213 131h22M213 137h22M213 143h22" stroke="#b8741b" stroke-width="1.5"/></g></g>
+    <path d="M164 187v-46a4 4 0 014-4h16a4 4 0 014 4v46z" fill="#2f8f83"/><circle cx="183" cy="164" r="1.9" fill="#ffd94f"/><path d="M169 143h14v12h-14z" fill="#bff0e6"/>
+    <g class="del" data-del="forbrug tal"><rect x="192" y="126" width="14" height="24" rx="3" fill="#fff"/><circle cx="199" cy="134" r="4.5" fill="#b2e268"/><path class="viser" d="M199 134v-3.6" stroke="#2b1d3d" stroke-width="1.6" stroke-linecap="round" style="transform-origin:199px 134px"/><path d="M195.5 143.5h7" stroke="#8d7fa3" stroke-width="2" stroke-linecap="round"/></g>
   </g>
+  <g class="del" data-del="batteri"><rect x="250" y="152" width="17" height="35" rx="4" fill="#fff"/><path d="M253 180h11v3h-11zM253 174h11v3h-11zM253 168h11v3h-11z" fill="#3cc794"/><path d="M259.5 155l-3.5 6h3l-1 4.5 4-6h-3z" fill="#2b1d3d"/></g>
+  <g class="del" data-del="varme"><rect x="272" y="160" width="32" height="24" rx="4" fill="#fff"/><circle cx="284" cy="172" r="8.5" fill="#7fd3ff"/><path class="vinger" d="M284 172l-2-7h4zM284 172l7.1 1.8-2 3.4zM284 172l-5.1 5.2-2-3.4z" fill="#2b1d3d" style="transform-origin:284px 172px"/><path d="M296 167h5M296 172h5M296 177h5" stroke="#8d7fa3" stroke-width="1.8" stroke-linecap="round"/><path d="M276 184h4v3h-4zM296 184h4v3h-4z" fill="#5a4a72"/></g>
+  <g class="del" data-del="elbil"><path d="M106 162q8 2 10 10" fill="none" stroke="#3cc794" stroke-width="2.5" stroke-linecap="round"/><path d="M42 180v-9a5 5 0 014-5l9-2 8-11a6 6 0 015-2.5h15a6 6 0 015 2.5l8 11 7 1.5a5 5 0 014 5v9.5z" fill="#7db4ff"/><path d="M61 164l6-8.5h8V164zM79 155.5h5.5l6 8.5H79z" fill="#eaf6ff"/><circle cx="57" cy="180" r="7" fill="#2b1d3d"/><circle cx="93" cy="180" r="7" fill="#2b1d3d"/><circle cx="57" cy="180" r="2.8" fill="#fff"/><circle cx="93" cy="180" r="2.8" fill="#fff"/><path d="M43 170h4v3h-4z" fill="#ffd94f"/></g>
+  <g class="del" data-del="regning"><path d="M316 187v-20" stroke="#6b5b84" stroke-width="4"/><g id="breve"></g><path d="M307 158a8 8 0 018-8h4a8 8 0 018 8v12h-20z" fill="#e2483d"/><path d="M311 160h12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>
+  <g class="del" data-del="penge"><g fill="#ffd94f" stroke="#d99a1c" stroke-width="1.6"><ellipse cx="142" cy="185" rx="10" ry="4"/><ellipse cx="142" cy="180" rx="10" ry="4"/><ellipse cx="142" cy="175" rx="10" ry="4"/><ellipse cx="121" cy="186" rx="10" ry="4"/><ellipse cx="121" cy="181" rx="10" ry="4"/></g></g>
 </svg></div>
 
 <p class="skjult" id="trintaeller" aria-live="polite">Trin 1 af 5</p>
@@ -243,6 +251,6 @@
     <p><a href="metode.html">Sådan regner siden, og hvem står bag</a>. Har du fundet en fejl? <button class="tekstknap" data-meld-fejl>Meld en fejl</button>.</p>
   </footer>
 </main>
-<script type="module" src="app.js?v=17"></script>
+<script type="module" src="app.js?v=18"></script>
 </body>
 </html>
