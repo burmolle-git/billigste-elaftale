@@ -61,11 +61,17 @@ async function ny(kl, opt = {}) {
   const s = await ny('skoen', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
   await s.fill('#postnr', '9530'); await s.press('#postnr', 'Enter'); await s.videre(); await s.skud('valg'); await s.click('.flise:has([value=skoen])'); await s.fill('#aarsforbrug', '6300'); await s.videre(); await s.waitForTimeout(600); tjek('huset har fået en måler', await s.har() === 'hus tal');
   await s.selectOption('#nuvaerende', 'egen'); await s.fill('#egenTillaeg', '10'); await s.fill('#egenAbo', '28,5'); await s.press('#egenAbo', 'Tab'); await s.skud('egen-aftale'); await s.videre(); await s.resultat();
-  tjek('egen aftale giver en besparelse', /Du kan spare/.test(await s.t('#resTale'))); const egen = await s.t('#aftaler li.nu .beloeb b'); await s.skud('resultat');
+  tjek('egen aftale giver en besparelse', /Du kan spare/.test(await s.t('#resTale'))); const egen = await s.t('#aftaler li.nu .beloeb b'), listen = await s.t('#aftaler');
+  await s.click('[data-gaa="4"]'); await s.laeg('faktura', 'Regning_oktober.pdf', 'Regning_november.pdf'); await s.selectOption('#nuvaerende', 'egen'); await s.evaluate(() => { const n = document.querySelector('#netabo'); n.value = ''; n.dispatchEvent(new Event('change')); }); await s.click('[data-gaa="5"]'); await s.resultat(); tjek('regninger ændrer ikke resultatet, når der er skrevet et årsforbrug', listen === await s.t('#aftaler')); await s.skud('resultat');
   await s.click('[data-gaa="4"]'); const v = await s.evaluate(() => [...document.querySelector('#nuvaerende').options].find(o => /^AURA.*FlexEl$/i.test(o.text))?.value); await s.selectOption('#nuvaerende', v); await s.videre(); await s.resultat(); /* 21 kr. + 7,50 kr. i gebyr */ tjek('egen aftale regnes som FlexEl med samme tal', egen === await s.t('#aftaler li.nu .beloeb b'), egen);
   await s.reload(); await s.waitForFunction(() => document.querySelector('#status').textContent); tjek('valg huskes', await s.inputValue('#postnr') === '9530' && await s.inputValue('#aarsforbrug') === '6300'); tjek('ingen JS-fejl', !s.fejl.length, s.fejl.join());
   await s.click('footer [data-meld-fejl]'); tjek('meld fejl åbner', await s.isVisible('#fejlDialog')); await s.skud('meld-fejl'); await s.keyboard.press('Escape'); await s.click('#statistikIndstil'); await s.click('#samtykkeNej'); tjek('nej gemmes', await s.evaluate(() => localStorage['elaftale.statistik']) === 'nej');
   for (const side of ['', 'metode.html']) { await s.goto(URLEN + side); tjek('ingen lange tankestreger ' + side, !/[—–]/.test(await s.t('body'))); } await s.skud('metode'); await s.context().close();
+}
+{ // Kun regninger: de må ikke blive til et årsforbrug
+  const s = await ny('kunregninger'); await s.fill('#postnr', '9530'); await s.click('[data-gaa="4"]'); await s.laeg('faktura', 'Regning_oktober.pdf'); await s.waitForSelector('#kontrol .regn .dom'); tjek('regningen tjekkes stadig uden en forbrugsfil', true);
+  await s.click('[data-gaa="5"]'); await s.waitForTimeout(500); tjek('kun regninger giver intet resultat, men en forklaring', /mangler dit forbrug.*kun til at tjekke/s.test(await s.t('#resTale')) && !await s.locator('#aftaler').count()); await s.skud('mangler');
+  await s.click('[data-til="3"]'); tjek('knappen fører til forbruget', await s.trin() === 3); await s.goto(URLEN + 'metode.html'); await s.skud('metode'); await s.context().close();
 }
 { // Lille telefon, mørk
   const s = await ny('lille', { viewport: { width: 320, height: 600 }, colorScheme: 'dark', hasTouch: true, isMobile: true });

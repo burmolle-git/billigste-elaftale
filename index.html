@@ -8,7 +8,7 @@
 <title>Billigste elaftale</title>
 <link rel="icon" href="ikon.svg">
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 
@@ -165,7 +165,6 @@
       <p class="lille">Jeg gætter på, hvornår på døgnet du bruger strømmen. Det er som regel godt nok til at finde det billigste selskab, men beløbene bliver mindre præcise, især med elbil eller solceller.</p>
     </div>
     <button class="knap stor klaeb" data-naeste>Videre</button>
-    <p class="midt"><button class="stille" id="kunRegninger">Jeg har kun mine elregninger</button></p>
   </section>
 
   <!-- TRIN 4 -->
@@ -175,7 +174,7 @@
       <h2>Læg 2 eller 3 elregninger her</h2>
       <ul class="filer" id="fakturaListe" aria-label="Elregninger"></ul>
       <p class="slip-felt"><label class="knap let">Vælg PDF-filer<input type="file" multiple accept=".pdf" class="skjult" data-filer="faktura"></label> <span class="kun-mus">eller træk dem hertil</span></p>
-      <p class="lille">Du finder dem i netbanken under Betalingsservice eller hos elselskabet under "Fakturaer".</p>
+      <p class="lille">Du finder dem i netbanken under Betalingsservice eller hos elselskabet under "Fakturaer". De bruges kun til tjekket og ændrer ikke, hvem der er billigst.</p>
     </div>
     <div id="kontrol" aria-live="polite"></div>
     <div class="plade">
@@ -246,11 +245,11 @@
   <footer>
     <p id="status"></p>
     <p>Priser og elaftaler fra <a href="https://stromligning.dk" target="_blank" rel="noopener">Strømligning</a> (CC BY-NC 4.0), opdateret én gang i døgnet. Spotpriser fra <a href="https://www.energidataservice.dk" target="_blank" rel="noopener">Energinet</a> (CC BY 4.0). Privat og ikke-kommerciel side.
-      Beregningen er vejledende og bruger selskabernes priser i dag. Tjek altid aftalen hos selskabet, før du skifter.</p>
+      Beregningen er vejledende og bruger selskabernes priser i dag. Tjek altid aftalen hos selskabet, før du skifter. Linkene til elselskaberne kommer fra Strømligning, og nogle af dem har et mærke, som Strømligning måske tjener på. <a href="metode.html#links">Læs mere</a>.</p>
     <p>Siden tæller anonymt besøg, trin og klik med Umami (servere i EU, ingen cookies). Ingen filer, tal eller beløb bliver sendt. <a href="#" id="statistikIndstil">Skift dit valg om statistik</a>.</p>
     <p><a href="metode.html">Sådan regner siden, og hvem står bag</a>. Har du fundet en fejl? <button class="tekstknap" data-meld-fejl>Meld en fejl</button>.</p>
   </footer>
 </main>
-<script type="module" src="app.js?v=18"></script>
+<script type="module" src="app.js?v=19"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@ En privat, ikke-kommerciel side for Lars og familien, der finder den billigste e
 2. **Dit hjem.** Elbil, solceller, husbatteri og elvarme. Svarene giver råd om, hvilke data der skal hentes, og hvordan resultatet skal læses.
 3. **Dit forbrug.** Trin for trin til at hente timedata fra eloverblik.dk (filen Meterdata.xlsx) og lægge den ind på siden, eller bare skrive sit årsforbrug.
    Alle indlagte filer står i upload-feltet med det, siden fandt i dem, og kan fjernes igen. Den samme fil, måler eller regning tæller kun én gang.
-4. **Tjek regningerne.** Du uploader dine seneste elregninger som PDF. Siden regner hver regning efter med dit forbrug og din nuværende aftale og viser, om den rammer samme beløb. Så ved man, at beregningen er til at stole på.
+4. **Tjek regningerne.** Du uploader dine seneste elregninger som PDF. Siden regner hver regning efter med dit forbrug og din nuværende aftale og viser, om den rammer samme beløb. Så ved man, at beregningen er til at stole på. Regningerne indgår aldrig i selve resultatet.
 5. **Resultat.** Alle elaftaler regnet time for time på dit forbrug, sorteret efter pris pr. år. Har du solceller, vises også, hvem der betaler mest for overskudsstrømmen.
 
 Filerne læses kun i browseren. Intet sendes eller gemmes. Siden husker kun dine valg (postnummer, netselskab og afkrydsninger) i browseren.

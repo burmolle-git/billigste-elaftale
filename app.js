@@ -1,9 +1,9 @@
 // Billigste elaftale: guiden i fem trin. Alt regnes i browseren.
-import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=18';
-import { samlMaalepunkter, samlFakturaer, maalerNoegle } from './filer.js?v=18';
-import { tegnHus, bobleHtml } from './figurer.js?v=18';
-import * as stat from './statistik.js?v=18';
-import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=18';
+import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=19';
+import { samlMaalepunkter, samlFakturaer, maalerNoegle } from './filer.js?v=19';
+import { tegnHus, bobleHtml } from './figurer.js?v=19';
+import * as stat from './statistik.js?v=19';
+import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=19';
 
 const PDFJS = new URL('./vendor/pdfjs/pdf.min.mjs', import.meta.url).href; // pdf.js 4.10.38, Apache 2.0
 const PDFJS_WORKER = new URL('./vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
@@ -117,7 +117,6 @@ async function start() {
   }
   if (gem('egen') === '1') $('#nuvaerende').value = 'egen';
   visEgen();
-  $('#kunRegninger').addEventListener('click', () => gaaTil(4));
   $('#aarsforbrug').addEventListener('change', () => { gem('aarsforbrug', $('#aarsforbrug').value); visHus($('#aarsforbrug').parentElement); });
   if (gem('aarsforbrug')) $('#aarsforbrug').value = gem('aarsforbrug');
   $$('input[name="vej"]').forEach(r => r.addEventListener('change', () => { gem('vej', r.value); visVej(); $('.fejlbesked')?.remove(); stat.haendelse('forbrug-vej', { vej: r.value, mobil: erMobil() }); }));
@@ -194,7 +193,7 @@ const TRIN_NAVN = ['', 'Hvor bor du', 'Dit hjem', 'Dit forbrug', 'Tjek regninger
 function gaaTil(n, fraKnap = false) {
   n = Math.max(1, Math.min(5, n));
   if (n > 1 && !omraade()) { visFejl(1, 'Skriv dit postnummer først, så jeg ved, hvilke priser der gælder hos dig.'); if (S.trin === 1 && S.harVist) { $('#postnr').focus(); return; } n = 1; }
-  if (fraKnap && n === 4 && S.trin === 3 && !harForbrug() && !S.fakturaer.length) {
+  if (fraKnap && n === 4 && S.trin === 3 && !harForbrug()) {
     visFejl(3, $('input[name="vej"]:checked')?.value === 'skoen'
       ? 'Skriv dit årsforbrug i kWh, så regner jeg videre.'
       : $('input[name="vej"]:checked') ? 'Der ligger ingen brugbar fil endnu. Læg filen fra Eloverblik ind, eller vælg "Skriv et tal".'
@@ -567,16 +566,11 @@ function saml(liste) {
   return [...m.entries()].sort((a, b) => a[0] - b[0]).map(([t, kwh]) => ({ t, kwh }));
 }
 
+// Regningerne er med vilje ikke med her. De bruges kun til at tjekke aftalen og beregningen i trin 4.
 function forbrugsgrundlag() {
   const ok = S.maalepunkter.filter(m => !m.fejl && !m.ingen);
   const brug = ok.filter(m => !m.produktion), salg = ok.filter(m => m.produktion);
   if (brug.length) return { forbrug: saml(brug), produktion: saml(salg), kilde: 'timedata' };
-  const fakt = gyldigeFakturaer().filter(f => f.kwh > 0);
-  if (fakt.length) {
-    const ud = [];
-    for (const f of fakt) ud.push(...syntetiskForbrug(f.a, f.b, f.kwh));
-    return { forbrug: ud.sort((x, y) => x.t - y.t), produktion: saml(salg), kilde: 'faktura' };
-  }
   const aar = tal($('#aarsforbrug').value);
   if (aar > 0) {
     const nu = lokal(Date.now() / 1000);
@@ -764,7 +758,7 @@ async function beregn() {
   let g = forbrugsgrundlag();
   $('#kravBoks').hidden = !g?.forbrug.length;
   if (!g || !g.forbrug.length) {
-    tale('Jeg mangler dit forbrug', 'Så kan jeg regne ud, hvad der er billigst for dig.');
+    tale('Jeg mangler dit forbrug', S.fakturaer.length ? 'Regningerne bruger jeg kun til at tjekke, om jeg regner rigtigt. Skriv dit årsforbrug, eller læg filen fra Eloverblik ind.' : 'Så kan jeg regne ud, hvad der er billigst for dig.');
     ud.innerHTML = '<p><button class="stor" data-til="3">Fortæl om dit forbrug</button></p>'; return;
   }
   tale('Jeg regner', 'Time for time hos alle elselskaberne.'); ud.innerHTML = '';
