@@ -2,183 +2,136 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#16324F">
+<meta name="theme-color" content="#bfe6ff">
 <title>Billigste elaftale</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2316324F'/%3E%3Cpath d='M18 5 9 18h6l-2 9 9-13h-6z' fill='%23F2B705'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="icon" href="ikon.svg">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 
-<header class="top">
-  <div class="top-indhold">
-    <h1>Find din billigste elaftale</h1>
-    <p class="intro">Strømmen koster noget forskelligt hver time. Derfor regner jeg på dit eget forbrug, time for time, hos alle elselskaber, og viser dig, hvor du betaler mindst.</p>
-    <p class="tryg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
-      Dine filer, tal og beløb bliver på din egen computer eller telefon. De sendes ingen steder hen.</p>
+<nav class="top" aria-label="Trin i guiden">
+  <button class="stille" id="tilbageTop" data-tilbage hidden>Tilbage</button>
+  <div id="trinliste">
+    <button data-gaa="1" aria-label="Trin 1: Hvor bor du?"></button><button data-gaa="2" aria-label="Trin 2: Dit hjem"></button><button data-gaa="3" aria-label="Trin 3: Dit forbrug"></button><button data-gaa="4" aria-label="Trin 4: Dine regninger"></button><button data-gaa="5" aria-label="Trin 5: Resultat"></button>
   </div>
-  <!-- Døgnkurven: elprisen er lav om natten, stiger om morgenen og topper om aftenen -->
-  <svg class="kurve" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
-    <path class="kurve-flade" d="M0 170 C120 175 200 178 280 160 S380 95 460 110 S600 140 700 120 S820 40 900 45 S1060 120 1200 150 L1200 220 L0 220 Z"/>
-    <path class="kurve-linje" d="M0 170 C120 175 200 178 280 160 S380 95 460 110 S600 140 700 120 S820 40 900 45 S1060 120 1200 150"/>
-  </svg>
-  <div class="kurve-tekst" aria-hidden="true"><span>Nat: billig</span><span>Dag</span><span>Aften: dyrest</span></div>
-</header>
+</nav>
+<div id="scene" aria-hidden="true"><svg viewBox="0 0 360 214">
+  <path class="bakke" d="M-2000 214V196Q176 168 2400 196V214z"/>
+  <ellipse class="slagskygge" cx="176" cy="192" rx="84" ry="7"/>
+  <g id="aesel">
+    <g class="hale"><path d="M106 122Q88 130 90 152" fill="none" stroke="#a99bc0" stroke-width="7" stroke-linecap="round"/><path d="M90 146q-9 10-3 22 10-4 9-20z" fill="#4a3a63"/></g>
+    <path d="M131 146h17v40a6 6 0 01-6 6h-5a6 6 0 01-6-6zM190 146h17v40a6 6 0 01-6 6h-5a6 6 0 01-6-6z" fill="#8f80aa"/>
+    <path d="M194 128L236 78" stroke="#b7aacb" stroke-width="38" stroke-linecap="round"/>
+    <rect x="102" y="102" width="122" height="66" rx="33" fill="#b7aacb"/><path d="M116 152q44 26 94 0-10 16-28 16h-40q-18 0-26-16z" fill="#e9e1f1"/>
+    <path d="M112 144h17v42a6 6 0 01-6 6h-5a6 6 0 01-6-6zM207 144h17v42a6 6 0 01-6 6h-5a6 6 0 01-6-6z" fill="#b7aacb"/><path d="M112 180h17v6a6 6 0 01-6 6h-5a6 6 0 01-6-6zM207 180h17v6a6 6 0 01-6 6h-5a6 6 0 01-6-6z" fill="#4a3a63"/>
+    <path d="M128 102h64l5 30q-37 12-74 0z" fill="#ff7a59"/><path d="M124 125q36 11 72 0l1 7q-37 12-74 0z" fill="#ffd94f"/>
+    <g id="last"></g>
+    <path d="M118 76h84l-7 30a6 6 0 01-6 4h-58a6 6 0 01-6-4z" fill="#d99a4e"/><path d="M115 72h90a4 4 0 010 9h-90a4 4 0 010-9z" fill="#f0b566"/><path d="M124 91h72M127 100h66" stroke="#b97c37" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M214 98q-6-30 20-50l8 10q-16 16-12 40z" fill="#4a3a63"/>
+    <g class="oere bag"><path d="M236 54q-16-26-6-46 16 14 18 42z" fill="#8f80aa"/></g>
+    <rect x="222" y="46" width="78" height="44" rx="22" fill="#b7aacb"/><path d="M276 46h4a22 22 0 010 44h-4q-10-22 0-44z" fill="#efe7f4"/>
+    <g class="oere"><path d="M246 52q-8-30 8-48 14 20 6 48z" fill="#b7aacb"/><path d="M250 44q-3-18 4-28 6 12 2 28z" fill="#ffb3c4"/></g>
+    <g class="oeje"><circle cx="258" cy="64" r="8.5" fill="#fff"/><circle cx="260.5" cy="64.5" r="4.6" fill="#2b1d3d"/><circle cx="262" cy="62.5" r="1.5" fill="#fff"/></g>
+    <circle cx="291" cy="62" r="2.2" fill="#4a3a63"/><path d="M276 78q9 6 17-1" fill="none" stroke="#4a3a63" stroke-width="2.6" stroke-linecap="round"/><circle cx="264" cy="79" r="5" fill="#ffb3c4" opacity=".8"/>
+  </g>
+</svg></div>
 
-<main>
-  <!-- Trinene som master på en elledning. Ledningen bliver gul, efterhånden som man kommer frem. -->
-  <nav id="trinliste" aria-label="Trin i guiden">
-    <div class="ledning" aria-hidden="true"><div class="ledning-fyld"></div></div>
-    <button data-gaa="1"><span class="mast">1</span><span class="navn">Hvor bor du?</span></button>
-    <button data-gaa="2"><span class="mast">2</span><span class="navn">Dit hjem</span></button>
-    <button data-gaa="3"><span class="mast">3</span><span class="navn">Dit forbrug</span></button>
-    <button data-gaa="4"><span class="mast">4</span><span class="navn">Tjek regninger</span></button>
-    <button data-gaa="5"><span class="mast">5</span><span class="navn">Resultat</span></button>
-  </nav>
-  <p class="trintaeller" id="trintaeller" aria-live="polite">Trin 1 af 5</p>
+<p class="skjult" id="trintaeller" aria-live="polite">Trin 1 af 5</p>
+<p id="melding" role="status" aria-live="polite" hidden></p>
 
-  <aside class="forberedelse" id="forberedelse" aria-label="Det skal du bruge">
-    <h2>Det skal du bruge</h2>
-    <ul>
-      <li><b>Dit årsforbrug</b>, som står på din elregning. Så får du et skøn på få minutter, også på telefonen.</li>
-      <li><b>Vil du have det præcise svar:</b> en computer og MitID, så du kan hente dit forbrug time for time på eloverblik.dk. Det tager cirka 10 minutter.</li>
-      <li><b>Gerne 2 eller 3 af dine seneste elregninger som PDF.</b> Dem finder du i netbanken eller hos dit elselskab. Har du dem ikke, kan du springe det trin over.</li>
-    </ul>
-    <p class="lille">Jo mere du giver mig, jo mere præcist bliver svaret. Med timedata fra Eloverblik regner jeg på dit rigtige forbrug. Uden dem må jeg gætte, og så er svaret et skøn.
-      Siden husker dine valg, men ikke dine filer. Lukker du siden, skal filerne trækkes ind igen.</p>
-  </aside>
+<main class="indhold">
 
   <!-- TRIN 1 -->
   <section class="trin" data-trin="1">
-    <h2>Hvor bor du?</h2>
-    <p class="ledetekst">Danmark er delt i to prisområder ved Storebælt. Strømmen koster ikke det samme på hver side.</p>
-
-    <div class="to-spalter">
-      <div>
-        <label class="felt"><span>Dit postnummer</span>
-          <input id="postnr" inputmode="numeric" maxlength="4" placeholder="fx 9530" autocomplete="postal-code"></label>
-        <p id="omraadeSvar" class="svar" hidden></p>
-        <fieldset class="valg omraadevalg">
-          <legend class="skjult">Prisområde</legend>
-          <label class="flise"><input type="radio" name="omraade" value="DK1">
-            <span><b>Vestdanmark</b><small>Jylland, Fyn og øerne omkring dem</small></span></label>
-          <label class="flise"><input type="radio" name="omraade" value="DK2">
-            <span><b>Østdanmark</b><small>Sjælland, Lolland-Falster, Møn og Bornholm</small></span></label>
+    <div class="tale"><h1 tabindex="-1">Hvor bor du?</h1><p>Så finder jeg din billigste elaftale.</p></div>
+    <div class="plade">
+      <label for="postnr">Dit postnummer</label>
+      <input id="postnr" inputmode="numeric" maxlength="4" placeholder="fx 9530" autocomplete="postal-code">
+      <p id="omraadeSvar" class="svar" hidden></p>
+      <details id="retOmraade"><summary>Ret område eller netselskab</summary>
+        <fieldset class="valg raekker">
+          <legend>Hvilken side af Storebælt bor du på?</legend>
+          <label><input type="radio" name="omraade" value="DK1"><span><b>Vestdanmark</b><small>Jylland, Fyn og øerne omkring dem</small></span></label>
+          <label><input type="radio" name="omraade" value="DK2"><span><b>Østdanmark</b><small>Sjælland, Lolland-Falster, Møn og Bornholm</small></span></label>
         </fieldset>
-      </div>
-
-      <figure class="kort-dk">
-        <svg viewBox="0 0 430 290" role="group" aria-label="Kort over Danmark. Klik på vest eller øst.">
-          <g class="landsdel" data-omraade="DK1" tabindex="0" role="button" aria-label="Vælg Vestdanmark">
-            <path d="M168 8 182 40 176 70 200 95 205 130 190 160 200 190 185 230 178 268 115 270 112 240 100 200 98 150 88 110 110 80 140 60 150 30Z"/>
-            <path d="M205 185 235 175 255 190 250 215 225 225 207 212Z"/>
-            <text x="122" y="170">Vest</text>
-          </g>
-          <g class="landsdel" data-omraade="DK2" tabindex="0" role="button" aria-label="Vælg Østdanmark">
-            <path d="M285 140 320 130 345 150 340 195 310 215 280 205 270 175Z"/>
-            <path d="M275 235 315 230 330 240 300 250 270 248Z"/>
-            <circle cx="400" cy="185" r="11"/>
-            <text x="287" y="180">Øst</text>
-          </g>
-          <path class="baelt" d="M263 120 V258"/>
-          <text class="baelt-tekst" x="263" y="278">Storebælt</text>
-        </svg>
-        <figcaption>Klik på din landsdel, eller skriv dit postnummer.</figcaption>
-      </figure>
+        <label for="net">Dit netselskab</label><select id="net"></select>
+        <p class="lille">Det er dem, der ejer ledningerne til dit hus. Navnet står på elregningen ved "Nettarif" eller "Netselskab" og på eloverblik.dk ved "Netvirksomhed". Står der kun "Nettarif C", så behold mit forslag.</p>
+      </details>
     </div>
-
-    <label class="felt"><span>Dit netselskab</span><select id="net"></select></label>
-    <p class="lille">Netselskabet ejer ledningerne til dit hus og afhænger af din adresse. Jeg har valgt det mest almindelige i dit område.</p>
-    <details class="hjaelp"><summary>Hvor finder jeg mit netselskab?</summary>
-      <ul>
-        <li>På elregningen ved linjen "Nettarif" eller "Netselskab". Fx N1, Radius, Cerius, Konstant, TREFOR eller Dinel.</li>
-        <li>På eloverblik.dk: klik på dit målepunkt og se ved "Netvirksomhed".</li>
-        <li>Står der kun "Nettarif C" uden navn, så behold mit forslag. I Nordjylland er det oftest N1.</li>
-      </ul>
+    <button class="knap stor klaeb" data-naeste>Videre</button>
+    <p class="lille midt">Dine filer og tal bliver på din egen telefon eller computer.</p>
+    <details class="plade"><summary>Hvad skal jeg bruge?</summary>
+      <p><b>Til et hurtigt skøn:</b> dit årsforbrug i kWh. Det står på elregningen.</p>
+      <p><b>Til et præcist svar:</b> en computer og MitID, så du kan hente dit forbrug time for time på eloverblik.dk. Det tager cirka 10 minutter. Hav gerne 2 eller 3 elregninger klar som PDF.</p>
+      <p class="lille">Siden husker dine valg, men ikke dine filer. Lukker du siden, skal filerne lægges ind igen.</p>
     </details>
-    <p class="knapper"><button class="knap" data-naeste>Videre til dit hjem</button></p>
   </section>
 
   <!-- TRIN 2 -->
   <section class="trin" data-trin="2" hidden>
-    <h2>Fortæl lidt om dit hjem</h2>
-    <p class="ledetekst">Tryk på det, du har nu. Jeg regner på dit forbrug det seneste år og bruger det som bud på det næste. Derfor skal jeg også vide, om noget er nyt.</p>
+    <div class="tale"><h1 tabindex="-1">Hvad har du derhjemme?</h1><p>Har du ingen af delene, går du bare videre.</p></div>
     <fieldset class="valg fliser">
       <legend class="skjult">Dit hjem</legend>
-      <label class="flise ikon"><input type="checkbox" id="h_elbil">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 32v-7l5-10h24l5 10v7z"/><circle cx="15" cy="33" r="4"/><circle cx="33" cy="33" r="4"/><path d="M26 3l-5 7h6l-4 6"/></svg>
-        <span><b>Elbil</b><small>som lader hjemme</small></span></label>
-      <label class="flise ikon"><input type="checkbox" id="h_sol">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40 12 24h30l-6 16z"/><path d="M9 32h30M20 24l-3 16M31 24l-3 16"/><circle cx="36" cy="10" r="4"/><path d="M36 2v2M44 10h-2M30 10h-2M41.5 4.5 40 6"/></svg>
-        <span><b>Solceller</b><small>på taget eller i haven</small></span></label>
-      <label class="flise ikon"><input type="checkbox" id="h_batteri">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="10" width="22" height="32" rx="3"/><path d="M20 6h8M26 17l-5 8h6l-5 8"/></svg>
-        <span><b>Husbatteri</b><small>der gemmer strøm</small></span></label>
-      <label class="flise ikon"><input type="checkbox" id="h_varme">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 22 24 8l18 14v20H6z"/><path d="M18 37c0-4 4-5 4-9M26 37c0-4 4-5 4-9"/></svg>
-        <span><b>Elvarme</b><small>varmepumpe eller elradiatorer</small></span></label>
+      <label class="flise"><input type="checkbox" id="h_elbil"><span class="ikon" data-ikon="elbil"></span><span><b>Elbil</b><small>der lader hjemme</small></span></label>
+      <label class="flise"><input type="checkbox" id="h_sol"><span class="ikon" data-ikon="sol"></span><span><b>Solceller</b><small>på taget eller i haven</small></span></label>
+      <label class="flise"><input type="checkbox" id="h_batteri"><span class="ikon" data-ikon="batteri"></span><span><b>Husbatteri</b><small>der gemmer strøm</small></span></label>
+      <label class="flise"><input type="checkbox" id="h_varme"><span class="ikon" data-ikon="varme"></span><span><b>Elvarme</b><small>varmepumpe eller radiatorer</small></span></label>
     </fieldset>
-    <div class="underspm" data-vis="h_elbil" hidden>
-      <p><b>Hvordan betaler du for strømmen til bilen?</b></p>
-      <label><input type="radio" name="elbil" value="regning" checked> Den er med på husets elregning</label>
-      <label><input type="radio" name="elbil" value="lade"> Gennem et ladeselskab, fx Clever eller Monta</label>
-      <label><input type="radio" name="elbil" value="egenmaaler"> Bilen har sin egen elmåler og elregning</label>
-    </div>
-    <div id="nytBoks" class="underspm" hidden>
-      <p><b>Er noget af det nyt?</b> Sæt kryds, hvis du har fået det inden for det seneste år, eller hvis det er på vej. Så er det ikke med i sidste års tal.</p>
-      <label data-ny="h_elbil"><input type="checkbox" id="n_elbil"> Elbilen er ny eller på vej</label>
-      <label data-ny="h_sol"><input type="checkbox" id="n_sol"> Solcellerne er nye eller på vej</label>
-      <label data-ny="h_batteri"><input type="checkbox" id="n_batteri"> Batteriet er nyt eller på vej</label>
-      <label data-ny="h_varme"><input type="checkbox" id="n_varme"> Varmepumpen eller elvarmen er ny eller på vej</label>
+    <fieldset class="plade raekker" data-vis="h_elbil" hidden>
+      <legend>Hvordan betaler du for strømmen til bilen?</legend>
+      <label><input type="radio" name="elbil" value="regning" checked><span>På husets elregning</span></label>
+      <label><input type="radio" name="elbil" value="lade"><span>Gennem et ladeselskab, fx Clever eller Monta</span></label>
+      <label><input type="radio" name="elbil" value="egenmaaler"><span>Bilen har sin egen måler og regning</span></label>
+    </fieldset>
+    <div id="nytBoks" class="plade raekker" hidden>
+      <h2>Er noget af det nyt?</h2>
+      <p class="lille">Sæt kryds, hvis du har fået det inden for det seneste år, eller hvis det er på vej. Så er det ikke med i sidste års tal.</p>
+      <label data-ny="h_elbil"><input type="checkbox" id="n_elbil"><span>Elbilen</span></label>
+      <label data-ny="h_sol"><input type="checkbox" id="n_sol"><span>Solcellerne</span></label>
+      <label data-ny="h_batteri"><input type="checkbox" id="n_batteri"><span>Batteriet</span></label>
+      <label data-ny="h_varme"><input type="checkbox" id="n_varme"><span>Varmepumpen eller elvarmen</span></label>
       <div class="ny-detalje" data-vis-ny="n_elbil" hidden>
-        <p><b>Om elbilen</b></p>
-        <label class="felt"><span>Hvor mange km kører du om året?</span><input id="ny_km" inputmode="numeric" placeholder="fx 15000"></label>
-        <label class="felt"><span>Hvornår lader du mest?</span><select id="ny_lader"><option value="nat">Om natten</option><option value="aften">Når jeg kommer hjem om aftenen</option></select></label>
-        <label class="felt"><span>Hvornår fik du den? (spring over, hvis den er på vej)</span><input id="ny_elbil_dato" type="month"></label>
+        <h3>Om elbilen</h3>
+        <label for="ny_km">Hvor mange km kører du om året?</label><input id="ny_km" inputmode="numeric" placeholder="fx 15000">
         <p class="lille" id="ny_km_tekst">En elbil bruger cirka 0,2 kWh pr. km, når man regner lidt ladetab med.</p>
+        <label for="ny_lader">Hvornår lader du mest?</label><select id="ny_lader"><option value="nat">Om natten</option><option value="aften">Når jeg kommer hjem om aftenen</option></select>
+        <label for="ny_elbil_dato">Hvornår fik du den? Spring over, hvis den er på vej</label><input id="ny_elbil_dato" type="month">
       </div>
       <div class="ny-detalje" data-vis-ny="n_varme" hidden>
-        <p><b>Om varmepumpen eller elvarmen</b></p>
-        <label class="felt"><span>Hvor mange kWh bruger den om året?</span><input id="ny_varme_kwh" inputmode="numeric" placeholder="fx 4000"></label>
-        <label class="felt"><span>Hvornår fik du den? (spring over, hvis den er på vej)</span><input id="ny_varme_dato" type="month"></label>
-        <p class="lille">Tallet står tit i tilbuddet fra installatøren. Har du det ikke, så spørg dem. Jeg lægger mest på om vinteren og lidt hele året til varmt vand.</p>
+        <h3>Om varmepumpen eller elvarmen</h3>
+        <label for="ny_varme_kwh">Hvor mange kWh bruger den om året?</label><input id="ny_varme_kwh" inputmode="numeric" placeholder="fx 4000">
+        <p class="lille">Tallet står tit i tilbuddet fra installatøren. Jeg lægger mest på om vinteren og lidt hele året til varmt vand.</p>
+        <label for="ny_varme_dato">Hvornår fik du den? Spring over, hvis den er på vej</label><input id="ny_varme_dato" type="month">
       </div>
-      <p class="lille" data-vis-ny="n_sol n_batteri" hidden>Nye solceller og batterier kan jeg ikke regne med på forhånd. Med solceller køber du mindre strøm, mest midt på dagen om sommeren, og et batteri flytter forbruget til andre timer. Beløbene bliver derfor for høje, men listen over de billigste aftaler kan stadig bruges. Prøv igen, når du har haft dem et år.</p>
+      <p class="lille" data-vis-ny="n_sol n_batteri" hidden>Nye solceller og batterier kan jeg ikke regne med på forhånd. Beløbene bliver derfor for høje, men listen over de billigste aftaler kan stadig bruges. Prøv igen, når du har haft dem et år.</p>
     </div>
-    <div id="hjemTips" class="tips"></div>
-    <label class="felt"><span>Hvordan betaler du regningen?</span>
-      <select id="betaling">
-        <option>Betalingsservice</option><option>Betalingskort</option><option>MobilePay</option>
-        <option>Bankoverførsel</option><option value="">Ved ikke</option></select></label>
-    <p class="lille">Nogle selskaber tager et gebyr for Betalingsservice. Det regner jeg med.</p>
-    <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="knap" data-naeste>Videre til dit forbrug</button></p>
+    <details class="plade" id="tipsBoks" hidden><summary>Det betyder det for dit svar</summary><div id="hjemTips"></div></details>
+    <button class="knap stor klaeb" data-naeste>Videre</button>
   </section>
 
   <!-- TRIN 3 -->
   <section class="trin" data-trin="3" hidden>
-    <h2>Dit forbrug</h2>
-    <p class="ledetekst">Jeg skal vide, hvor meget strøm du har brugt det seneste år. Du kan hente dit præcise forbrug, eller du kan bare skrive, hvor meget du bruger om året.</p>
-    <div id="mobilRaad" class="mobil-raad" hidden>
-      <p><b>Du er på en telefon.</b> Det præcise forbrug er nemmest at hente på en computer. Send linket til dig selv, og fortsæt der. Eller tag skønnet herunder, det kan du sagtens på telefonen.</p>
-      <p><button class="knap lille-knap" id="sendLink" data-stat="send-link-til-mig-selv">Send linket til mig selv</button> <span id="sendLinkSvar" class="lille" aria-live="polite"></span></p>
-    </div>
-    <fieldset class="valg fliser to">
+    <div class="tale"><h1 tabindex="-1">Hvor meget strøm bruger du?</h1></div>
+    <fieldset class="valg fliser">
       <legend class="skjult">Hvordan vil du give dit forbrug?</legend>
-      <label class="flise"><input type="radio" name="vej" value="fil">
-        <span><b>Hent mit forbrug</b><small>Fra eloverblik.dk, den officielle side med dit elforbrug. Det mest præcise svar. Kræver MitID og cirka 5 minutter, helst på en computer.</small></span></label>
-      <label class="flise"><input type="radio" name="vej" value="skoen">
-        <span><b>Skriv mit årsforbrug</b><small>Tager 1 minut. Svaret bliver et skøn.</small></span></label>
+      <label class="flise"><input type="radio" name="vej" value="fil"><span class="ikon" data-ikon="forbrug"></span><span><b>Hent en fil</b><small>Præcist svar. MitID og cirka 10 minutter</small></span></label>
+      <label class="flise"><input type="radio" name="vej" value="skoen"><span class="ikon" data-ikon="tal"></span><span><b>Skriv et tal</b><small>Et skøn. Tager 1 minut</small></span></label>
     </fieldset>
     <div id="vejFil" hidden>
-    <div class="forklaring">
-      <h3>Hvad er Eloverblik?</h3>
-      <p>Eloverblik.dk er den officielle side, hvor alle i Danmark kan se deres eget elforbrug. Den drives af Energinet, der står for det overordnede elnet og er ejet af staten. Tallene er de samme, som dit elselskab bruger til din regning. Du logger ind med MitID, ligesom i banken.</p>
-      <p>Denne side får ikke dit login og kan ikke se noget på Eloverblik. Du henter selv en fil og giver den til siden, og filen bliver på din egen computer.</p>
-    </div>
-    <div class="to-spalter bred-venstre">
-      <ol class="vejledning">
+      <div id="mobilRaad" class="plade" hidden>
+        <p><b>Filen er nemmest at hente på en computer.</b> Send linket til dig selv, og fortsæt der. Eller skriv et tal, det går fint på telefonen.</p>
+        <p><button class="knap let" id="sendLink" data-stat="send-link-til-mig-selv">Send linket til mig selv</button> <span id="sendLinkSvar" class="lille" aria-live="polite"></span></p>
+      </div>
+      <div class="plade slip" data-slip="forbrug">
+        <h2>Læg filen fra Eloverblik her</h2>
+        <ul class="filer" id="forbrugListe" aria-label="Filer med forbrug"></ul>
+        <p class="slip-felt"><label class="knap let">Vælg fil<input type="file" multiple accept=".xlsx,.xls,.csv,.txt" class="skjult" data-filer="forbrug"></label> <span class="kun-mus">eller træk den hertil</span></p>
+      </div>
+      <details class="plade" id="vejledning" open><summary>Sådan henter du filen</summary>
+        <ol class="vejledning">
         <li><a class="knap lille-knap" data-stat="aabn-eloverblik" href="https://eloverblik.dk" target="_blank" rel="noopener">Åbn eloverblik.dk</a> i en ny fane. Klik <b>LOG PÅ</b> og derefter <b>LOG PÅ SOM PRIVAT</b>, og log ind med MitID.</li>
         <li>Du ser siden <b>Elmålere</b>. Elmåleren med det grønne mærke <b>Forbrug</b> er den, du køber strøm på. <span class="kun-sol" hidden>Med solceller er der også en med det gule mærke <b>Produktion</b>.</span></li>
         <li>Klik <b>Handlinger</b> øverst til højre, og vælg <b>Download</b>.</li>
@@ -190,92 +143,84 @@
           <span>Format</span><b>Excel</b></span>
           Klik <b>Download</b>.</li>
         <li>Du kommer selv til siden <b>Downloads</b>, hvor bestillingen står som <b>Behandles</b>. Det tager et par minutter. Klik <b>Opdatér</b>, til den er klar, og hent filen. Den havner i mappen Overførsler. Du kan også lukke siden og finde filen senere i menuen (de tre streger), under <b>Downloads</b>.</li>
-        <li>Træk filen ind i feltet her ved siden af, eller klik "vælg fil".</li>
+        <li>Læg filen ind i feltet øverst på siden.</li>
       </ol>
-      <div class="slip" data-slip="forbrug">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 8h22l12 12v36H16z"/><path d="M38 8v12h12"/><path d="M33 30v16M26 39l7 7 7-7"/></svg>
-        <p><b>Træk filen fra Eloverblik hertil</b></p>
-        <p>eller <label class="knap">vælg fil<input type="file" multiple accept=".xlsx,.xls,.csv,.txt" hidden data-filer="forbrug"></label></p>
-      </div>
+      </details>
+      <details class="plade"><summary>Hvad er Eloverblik?</summary>
+        <p>Eloverblik.dk er den officielle side, hvor alle i Danmark kan se deres eget elforbrug. Den drives af Energinet, som er ejet af staten. Tallene er de samme, som dit elselskab bruger til din regning. Du logger ind med MitID, ligesom i banken.</p>
+        <p>Jeg får ikke dit login og kan ikke se noget på Eloverblik. Du henter selv filen, og den bliver på din egen computer.</p>
+      </details>
     </div>
-    <div id="forbrugListe" aria-live="polite"></div>
-      <div id="forbrugListe" aria-live="polite"></div>
+    <div id="vejSkoen" class="plade" hidden>
+      <label for="aarsforbrug">Dit årsforbrug i kWh</label><input id="aarsforbrug" inputmode="decimal" placeholder="fx 4000">
+      <p class="lille">Det står på den seneste årsopgørelse eller elregning ud for "forbrug" og ofte også i elselskabets app.</p>
+      <p class="lille">Jeg gætter på, hvornår på døgnet du bruger strømmen. Det er som regel godt nok til at finde det billigste selskab, men beløbene bliver mindre præcise, især med elbil eller solceller.</p>
     </div>
-    <div id="vejSkoen" hidden>
-      <label class="felt"><span>Dit årsforbrug i kWh</span><input id="aarsforbrug" inputmode="decimal" placeholder="fx 4000"></label>
-      <p class="lille">Det står på årsopgørelsen eller elregningen fra dit elselskab, og ofte også i selskabets app. Er du i tvivl, så tag det tal, der står ud for "forbrug" på den seneste årsopgørelse.</p>
-      <p class="lille">Med et skøn gætter jeg på, hvornår på døgnet du bruger strømmen. Det er som regel godt nok til at finde det billigste selskab, men beløbene bliver mindre præcise, især med elbil eller solceller.</p>
-    </div>
-    <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="knap" data-naeste>Videre til regningerne</button></p>
+    <button class="knap stor klaeb" data-naeste>Videre</button>
+    <p class="midt"><button class="stille" id="kunRegninger">Jeg har kun mine elregninger</button></p>
   </section>
 
   <!-- TRIN 4 -->
   <section class="trin" data-trin="4" hidden>
-    <h2>Regner jeg rigtigt?</h2>
-    <p class="ledetekst">Upload 2 eller 3 af dine seneste elregninger som PDF. Jeg regner dem efter med dit forbrug. Rammer jeg samme beløb som dit elselskab, kan du stole på sammenligningen.</p>
-    <div class="slip" data-slip="faktura">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 6h32v52l-5-4-5 4-6-4-6 4-5-4-5 4z"/><path d="M23 20h18M23 28h18M23 36h10"/></svg>
-      <p><b>Træk elregninger hertil</b></p>
-      <p>eller <label class="knap">vælg filer<input type="file" multiple accept=".pdf" hidden data-filer="faktura"></label></p>
-      <p class="lille">Regningerne finder du i netbanken (Betalingsservice) eller hos elselskabet under "Fakturaer".</p>
+    <div class="tale"><h1 tabindex="-1">Skal jeg regne dine regninger efter?</h1><p>Rammer jeg samme beløb som dit elselskab, kan du stole på mit svar.</p></div>
+    <div class="plade slip" data-slip="faktura">
+      <h2>Læg 2 eller 3 elregninger her</h2>
+      <ul class="filer" id="fakturaListe" aria-label="Elregninger"></ul>
+      <p class="slip-felt"><label class="knap let">Vælg PDF-filer<input type="file" multiple accept=".pdf" class="skjult" data-filer="faktura"></label> <span class="kun-mus">eller træk dem hertil</span></p>
+      <p class="lille">Du finder dem i netbanken under Betalingsservice eller hos elselskabet under "Fakturaer".</p>
     </div>
-    <div class="felter">
-      <label class="felt"><span>Din nuværende aftale</span><select id="nuvaerende"></select></label>
-      <label class="felt"><span>Netabonnement pr. måned, uden moms</span><input id="netabo" inputmode="decimal" placeholder="fx 45,53"></label>
-    </div>
-    <details class="hjaelp"><summary>Jeg ved ikke, hvad min aftale hedder</summary>
-      <p>Navnet står på regningen, tit øverst eller ved linjen med strømprisen, fx "SpotEL", "El til børspris + 6 øre/kWh" eller "Flex". Du kan også finde det på elselskabets hjemmeside, når du er logget ind.
-        Kan du ikke finde den på listen, så lad feltet stå på "Ved ikke". Så kan jeg stadig finde den billigste aftale, men ikke regne regningerne efter.</p>
-    </details>
-    <details class="hjaelp"><summary>Hvad er netabonnementet?</summary>
-      <p>De faste beløb til netselskabet og Energinet, fx "Net abo C" og "TSO abonnement" på regningen. De er ens hos alle elselskaber og ændrer ikke, hvilken aftale der er billigst. Jeg læser dem selv fra regningen, hvis de står der.</p>
-    </details>
     <div id="kontrol" aria-live="polite"></div>
-    <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="knap" data-naeste>Vis mit resultat</button>
-      <button class="tekstknap" data-naeste data-stat="spring-over-regninger">Spring over</button></p>
-    <p class="lille">Springer du over, får du stadig resultatet. Du ved bare ikke, om beregningen passer med dine regninger.</p>
+    <div class="plade">
+      <h2>Din aftale i dag</h2>
+      <label for="nuvaerende">Hvad hedder den?</label><select id="nuvaerende"></select>
+      <p class="lille">Navnet står på regningen, tit øverst eller ved strømprisen, fx "SpotEL" eller "Flex". Kender du det ikke, finder jeg stadig den billigste aftale, men kan ikke vise, hvad du sparer.</p>
+      <div id="egenAftale" hidden>
+        <div class="to">
+          <div><label for="egenTillaeg">Tillæg i øre pr. kWh</label><input id="egenTillaeg" inputmode="decimal" placeholder="fx 10"></div>
+          <div><label for="egenAbo">Abonnement i kr. pr. måned</label><input id="egenAbo" inputmode="decimal" placeholder="fx 21"></div>
+        </div>
+        <p class="lille">Skriv begge tal med moms, og læg gebyret for betalingen til abonnementet, hvis der er et. Det virker kun for aftaler, der følger spotprisen.</p>
+      </div>
+      <label for="betaling">Hvordan betaler du regningen?</label>
+      <select id="betaling"><option>Betalingsservice</option><option>Betalingskort</option><option>MobilePay</option><option>Bankoverførsel</option><option value="">Ved ikke</option></select>
+      <p class="lille">Nogle selskaber tager et gebyr for Betalingsservice. Det regner jeg med.</p>
+      <details><summary>Netabonnement</summary>
+        <label for="netabo">Kr. pr. måned, uden moms</label><input id="netabo" inputmode="decimal" placeholder="fx 45,53">
+        <p class="lille">Det er de faste beløb til netselskabet og Energinet, fx "Net abo C" og "TSO abonnement". Jeg læser dem selv fra regningen, hvis de står der. De er ens hos alle elselskaber og ændrer ikke, hvilken aftale der er billigst.</p>
+      </details>
+    </div>
+    <button class="knap stor klaeb" data-naeste id="visResultatKnap">Vis mit resultat</button>
   </section>
 
   <!-- TRIN 5 -->
   <section class="trin" data-trin="5" hidden>
-    <h2>Din billigste elaftale</h2>
-    <fieldset class="krav-boks">
-      <legend>Mine krav til elselskabet</legend>
-      <label class="krav-valg krav-flueben"><input type="checkbox" id="kunBagud"> <span>Kun aftaler, hvor jeg betaler bagud for det, jeg har brugt <span class="lille">(ingen forudbetaling eller aconto)</span></span></label>
-      <label class="krav-valg">Selskabets score hos Strømligning
-        <select id="minScore">
-          <option value="">Alle selskaber</option>
-          <option value="50" selected>Mindst 50 point</option>
-          <option value="80">Mindst 80 point</option>
-        </select>
-      </label>
-      <details class="hjaelp"><summary>Hvad betyder det?</summary>
-        <p>Betaler du forud eller aconto, opkræver selskabet penge, før du har brugt strømmen. Går det galt hos selskabet, er det dine penge, der står hos dem. Betaler du bagud, betaler du kun for det, du faktisk har brugt.</p>
-        <p>Strømligning giver hvert elselskab point for, hvordan de opfører sig. Der er pluspoint for fx tydelige priser og ordentlige regninger og minuspoint for fx skjulte udgifter, vildledende markedsføring eller uopfordret telefonsalg. 100 er det højeste, og et selskab kan godt få under 0. Ved hvert selskab i listen kan du se, hvad det har fået minuspoint for.</p>
-      </details>
-    </fieldset>
-    <div id="resultat" aria-live="polite"></div>
-    <details class="hjaelp filtre-boks"><summary>Vis flere slags aftaler</summary>
-      <div class="felter filtre">
-        <label><input type="checkbox" id="intro"> Introtilbud</label>
-        <label><input type="checkbox" id="binding"> Aftaler med binding</label>
-        <label><input type="checkbox" id="fastpris"> Fastpris</label>
-        <label><input type="checkbox" id="fraraadede"> Selskaber, Strømligning fraråder</label>
+    <div class="tale" id="resTale" aria-live="polite"><h1 tabindex="-1">Jeg regner</h1></div>
+    <div id="resultat"></div>
+    <details class="plade" id="kravBoks"><summary>Mine krav til elselskabet</summary>
+      <div class="raekker">
+        <label><input type="checkbox" id="kunBagud"><span><b>Jeg vil betale bagud</b><small>Ingen forudbetaling eller aconto</small></span></label>
+      </div>
+      <label for="minScore">Selskabets point hos Strømligning</label>
+      <select id="minScore"><option value="">Alle selskaber</option><option value="50" selected>Mindst 50 point</option><option value="80">Mindst 80 point</option></select>
+      <p class="lille">Strømligning giver pluspoint for fx tydelige priser og ordentlige regninger og minuspoint for fx skjulte udgifter eller uopfordret telefonsalg. 100 er det højeste, og et selskab kan få under 0. Betaler du forud, står dine penge hos selskabet, hvis det går galt for dem.</p>
+      <h3>Vis også</h3>
+      <div class="raekker">
+        <label><input type="checkbox" id="intro"><span>Introtilbud</span></label>
+        <label><input type="checkbox" id="binding"><span>Aftaler med binding</span></label>
+        <label><input type="checkbox" id="fastpris"><span>Fastpris</span></label>
+        <label><input type="checkbox" id="fraraadede"><span>Selskaber, Strømligning fraråder</span></label>
       </div>
     </details>
-    <details class="hjaelp"><summary>Sådan skifter du elselskab</summary>
-      <ul>
-        <li>Bestil den nye aftale hos det nye selskab. De klarer skiftet og opsiger den gamle for dig.</li>
-        <li>Hav dit aftagenummer (målepunkt-ID) klar. Det står på regningen.</li>
-        <li>Har du solceller, så spørg, om de også køber din overskudsstrøm, og til hvilken pris.</li>
-        <li>Tjek binding og opsigelsesvarsel på din nuværende aftale først.</li>
-      </ul>
-    </details>
-    <p class="lille">Ser noget forkert ud? <button class="tekstknap" data-meld-fejl>Meld en fejl</button>. Du kan også læse, <a href="metode.html">hvordan siden regner</a>.</p>
-    <p class="knapper"><button class="knap lys" data-tilbage>Tilbage</button> <button class="tekstknap" id="nulstil" data-stat="start-forfra">Start forfra</button></p>
+    <div id="resListe"></div>
+    <p class="midt"><button class="stille" id="nulstil" data-stat="start-forfra">Start forfra</button></p>
+    <aside id="samtykke" class="plade" hidden aria-label="Statistik">
+      <h2>Må jeg se, om du kommer igen?</h2>
+      <p class="lille">Siden tæller anonymt, hvilke trin og knapper der bliver brugt. Siger du ja, gemmer jeg også et tilfældigt nummer i din browser. Ingen filer, tal eller beløb bliver sendt, og du kan altid fortryde nederst på siden.</p>
+      <p class="knapper"><button class="knap let" id="samtykkeJa">Ja tak</button><button class="knap let" id="samtykkeNej">Nej tak</button></p>
+    </aside>
   </section>
 
-  <dialog id="fejlDialog" class="fejl-dialog" aria-labelledby="fejlTitel">
+  <dialog id="fejlDialog" class="fejl-dialog plade" aria-labelledby="fejlTitel">
     <form method="dialog">
       <h2 id="fejlTitel">Meld en fejl</h2>
       <p>Er en pris forkert, mangler et elselskab, eller virker noget ikke? Så vil jeg gerne vide det.</p>
@@ -286,15 +231,9 @@
       <label class="felt"><span>Skriv kort, hvad der er galt</span><textarea id="fejlTekst" maxlength="400" rows="4"></textarea></label>
       <p class="lille">Skriv ikke navn, adresse, telefonnummer eller andet personligt. Beskeden sendes anonymt sammen med det trin, du er på, og kun Lars kan læse den.</p>
       <p id="fejlSvar" class="lille" aria-live="polite"></p>
-      <p class="knapper"><button class="knap" id="fejlSend" type="button">Send</button> <button class="knap lys" value="luk">Luk</button></p>
+      <p class="knapper"><button class="knap" id="fejlSend" type="button">Send</button> <button class="knap let" value="luk">Luk</button></p>
     </form>
   </dialog>
-
-  <aside id="samtykke" class="samtykke" hidden aria-label="Statistik">
-    <p><b>Må jeg se, om du kommer igen?</b> Siden tæller anonymt, hvilke trin og knapper der bliver brugt, så vejledningen kan blive bedre. Ingen filer, tal eller beløb bliver sendt.
-      Siger du ja, gemmer jeg også et tilfældigt nummer i din browser, så jeg kan se, om du kommer tilbage. Det kan du altid fortryde nederst på siden.</p>
-    <p class="knapper"><button class="knap" id="samtykkeJa">Ja tak</button> <button class="knap" id="samtykkeNej">Nej tak</button></p>
-  </aside>
 
   <footer>
     <p id="status"></p>
@@ -304,6 +243,6 @@
     <p><a href="metode.html">Sådan regner siden, og hvem står bag</a>. Har du fundet en fejl? <button class="tekstknap" data-meld-fejl>Meld en fejl</button>.</p>
   </footer>
 </main>
-<script type="module" src="app.js?v=16"></script>
+<script type="module" src="app.js?v=17"></script>
 </body>
 </html>

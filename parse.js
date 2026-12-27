@@ -1,7 +1,7 @@
 // Læsning af elregninger (PDF-tekst) og timedata fra Eloverblik (xlsx/csv).
 // Alt sker i browseren. Intet sendes nogen steder hen.
 
-import { fraLokal, tilTimer } from './calc.js?v=7';
+import { fraLokal, tilTimer } from './calc.js?v=17';
 
 // ---------- Tal og datoer ----------
 

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { abonnement, produktStatus, tillaegProfil, beregnProdukt, sammenlign, fraLokal, lokal, timerIMaaned, syntetiskForbrug, tilTimer, tilNutidspriser, tilfoejEkstra } from '../calc.js';
 import { tal, tidspunkt, laesMaaledata, csvTilRaekker, omraadeFraPostnr } from '../parse.js';
+import { samlMaalepunkter, samlFakturaer } from '../filer.js';
 
 const spotel = { id: 'modstroem_spotel', name: 'SpotEL', productType: 'variable', consumptionSurcharge: 0.34115, subscriptionMonthly: 15.2, feesMonthly: 0,
   prices: [ { name: 'Spotpris', amount: null, variable: true, minPrice: 0, enabled: true },
@@ -192,5 +193,31 @@ t('krav: kun bagudbetaling og mindste score', () => {
   assert.equal(produktStatus(g, q, 3000, { minScore: 80 }), null);
   assert.equal(produktStatus(f, q, 3000, { minScore: null }), null);
   assert.equal(produktStatus({ name: 'U' }, q, 3000, { minScore: 50 }), null); // ingen score: ikke sorteret fra
+});
+const maaler = (id, fra, n, kwh = 1) => ({ id, produktion: false, ingen: false, raekker: Array.from({ length: n }, (_, i) => ({ t: (fra + i) * 3600, kwh })) });
+const sumKwh = l => l.reduce((s, m) => s + m.raekker.reduce((x, r) => x + r.kwh, 0), 0);
+t('filer: samme måler i to filer tæller kun én gang, og en fjernet fil er helt væk', () => {
+  const a = { id: 1, navn: 'a.xlsx', mp: [maaler('571', 0, 100)] }, b = { id: 2, navn: 'b.xlsx', mp: [maaler('571', 0, 100)] }, c = { id: 3, navn: 'c.xlsx', mp: [maaler('571', 80, 100)] };
+  let r = samlMaalepunkter([a, b]);
+  assert.equal(r.maalepunkter.length, 1); assert.equal(sumKwh(r.maalepunkter), 100);
+  assert.deepEqual(r.dobbelt.get('2|571'), { ens: 100, alle: true, med: 'a.xlsx' });
+  r = samlMaalepunkter([a, c]); assert.equal(sumKwh(r.maalepunkter), 180); assert.equal(r.dobbelt.get('3|571').ens, 20);
+  assert.equal(sumKwh(samlMaalepunkter([c]).maalepunkter), 100); assert.equal(sumKwh(samlMaalepunkter([]).maalepunkter), 0);
+  assert.equal(a.mp[0].raekker.length, 100); // filen selv er ikke ændret
+});
+t('filer: to forskellige målere lægges sammen, og brugerens valg om en måler gælder', () => {
+  const f = [{ id: 1, navn: 'a', mp: [maaler('1', 0, 10), maaler('2', 0, 10)] }];
+  assert.equal(samlMaalepunkter(f).maalepunkter.length, 2);
+  assert.equal(samlMaalepunkter(f, new Map([['2', 'ingen']])).maalepunkter[1].ingen, true);
+});
+t('filer: uden målepunkt-ID er to ens serier den samme måler, og to forskellige er ikke', () => {
+  const x = (id, m) => ({ id, navn: 'f' + id, mp: [m] });
+  assert.equal(samlMaalepunkter([x(1, maaler('målepunkt', 0, 10)), x(2, maaler('målepunkt', 0, 10))]).maalepunkter.length, 1);
+  assert.equal(samlMaalepunkter([x(1, maaler('målepunkt', 0, 10)), x(2, maaler('målepunkt', 0, 10, 2))]).maalepunkter.length, 2);
+});
+t('regninger: samme regning to gange tæller én gang, også når beløbet er rettet i den ene', () => {
+  const f = (id, total, fra = '2026-10-01') => ({ id, navn: 'r' + id, laestTotal: 500, faktura: { fra, til: '2026-10-31', kwh: 300, total } });
+  const r = samlFakturaer([f(1, 520), f(2, 500), f(3, 500, '2026-09-01')]);
+  assert.deepEqual(r.fakturaer.map(x => x.filId), [1, 3]); assert.equal(r.dobbelt.get(2), 'r1');
 });
 console.log(`\n${ok} test bestået`);

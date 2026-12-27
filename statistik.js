@@ -65,7 +65,7 @@ export function start() {
   if (boks && !valg()) boks.hidden = false;
   document.getElementById('samtykkeJa')?.addEventListener('click', () => saetValg('ja'));
   document.getElementById('samtykkeNej')?.addEventListener('click', () => saetValg('nej'));
-  document.getElementById('statistikIndstil')?.addEventListener('click', e => { e.preventDefault(); if (boks) boks.hidden = false; });
+  document.getElementById('statistikIndstil')?.addEventListener('click', e => { e.preventDefault(); if (boks) { boks.hidden = false; document.querySelector('footer').before(boks); boks.scrollIntoView({ block: 'center' }); } });
 
   // Klik på alt med data-stat, fx knapper og links
   document.addEventListener('click', e => {

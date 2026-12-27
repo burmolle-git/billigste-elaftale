@@ -8,7 +8,8 @@ En privat, ikke-kommerciel side for Lars og familien, der finder den billigste e
 
 1. **Hvor bor du?** Postnummeret afgør, om du bor i Vestdanmark (DK1: Jylland og Fyn) eller Østdanmark (DK2: Sjælland, Lolland-Falster, Møn og Bornholm). Så vælger du dit netselskab.
 2. **Dit hjem.** Elbil, solceller, husbatteri og elvarme. Svarene giver råd om, hvilke data der skal hentes, og hvordan resultatet skal læses.
-3. **Dit forbrug.** Trin for trin til at hente timedata fra eloverblik.dk (filen Meterdata.xlsx) og trække den ind på siden.
+3. **Dit forbrug.** Trin for trin til at hente timedata fra eloverblik.dk (filen Meterdata.xlsx) og lægge den ind på siden, eller bare skrive sit årsforbrug.
+   Alle indlagte filer står i upload-feltet med det, siden fandt i dem, og kan fjernes igen. Den samme fil, måler eller regning tæller kun én gang.
 4. **Tjek regningerne.** Du uploader dine seneste elregninger som PDF. Siden regner hver regning efter med dit forbrug og din nuværende aftale og viser, om den rammer samme beløb. Så ved man, at beregningen er til at stole på.
 5. **Resultat.** Alle elaftaler regnet time for time på dit forbrug, sorteret efter pris pr. år. Har du solceller, vises også, hvem der betaler mest for overskudsstrømmen.
 
@@ -50,9 +51,12 @@ En gratis API-nøgle fra Strømligning kan lægges som hemmelighed med navnet `S
 |---|---|
 | `index.html`, `style.css` | siden og guiden |
 | `app.js` | guidens trin, filer, kontrol og resultat |
+| `filer.js` | hvad de indlagte filer giver tilsammen, uden at noget tæller dobbelt |
+| `figurer.js`, `ikon.svg` | æslet og boblerne, samme som på Take the load |
 | `calc.js` | beregningen (bruges også af testene) |
 | `parse.js` | læsning af elregninger og Eloverblik-filer, postnummer til prisområde |
 | `scripts/hent_data.py` | den natlige hentning |
 | `test/calc.test.mjs` | test: `node test/calc.test.mjs` |
+| `test/e2e/` | gennemklik af hele siden i en browser med opdigtede filer |
 
 Elregninger og forbrugsfiler må aldrig lægges i repoet. `.gitignore` udelukker pdf, xlsx, xls og csv.
