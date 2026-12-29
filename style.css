@@ -173,3 +173,4 @@ footer { margin: 34px 6px 0; font-size: 15px; color: var(--dus); } footer p { ma
 .metode { padding-top: 28px; } .metode h1 { margin: 0 6px 8px; } .metode > p { margin-inline: 6px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media (max-width: 350px) { .to { grid-template-columns: 1fr; } }
+.gamle-data { background: var(--obsflade); border-radius: 22px; padding: 14px 18px; }

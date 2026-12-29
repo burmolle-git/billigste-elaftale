@@ -215,6 +215,28 @@ def hent_spot():
     return ", ".join(ud)
 
 
+# Så længe må data stå stille, før kørslen melder fejl. Én mislykket nat er i orden, to i træk er ikke.
+TAALMOD = dt.timedelta(hours=40)
+
+
+def staar_stille(nu=None):
+    """Hvad er ikke blevet opdateret i for lang tid? Tom liste, når alt er, som det skal være."""
+    nu = nu or dt.datetime.now(dt.timezone.utc)
+    spot = laes("spot/status.json") or {}
+    kilder = {"elaftaler fra Strømligning": (laes("meta.json") or {}).get("opdateret"),
+              "spotpriser DK1 fra Energinet": spot.get("DK1"), "spotpriser DK2 fra Energinet": spot.get("DK2")}
+    return [f"{navn}: sidst hentet {tid or 'aldrig'}" for navn, tid in kilder.items()
+            if not tid or nu - dt.datetime.fromisoformat(tid) > TAALMOD]
+
+
+def slut():
+    """Slutkoden. 1 gør kørslen rød på GitHub, og GitHub sender ejeren en mail. Data gemmes stadig."""
+    gamle = staar_stille()
+    for x in gamle:
+        print("STÅR STILLE", x, file=sys.stderr)
+    return 1 if gamle else 0
+
+
 def main():
     try:
         print("Spotpriser fra Energinet:", hent_spot())
@@ -231,7 +253,7 @@ def main():
         gammel = laes("meta.json") or {}
         gammel.update({"fejl": fejl[:20], "sidste_forsoeg": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
         skriv("meta.json", gammel)
-        return 0
+        return slut()
     alle = [s["id"] for s in lev if "udgået" not in s["name"].lower()]
     net_liste = alle if CFG.get("netselskaber") == "alle" else CFG.get("netselskaber", [])
     salg_liste = CFG.get("salg_netselskaber", [])
@@ -273,7 +295,7 @@ def main():
                         "maaneder_hentet": hentet, "mangler": mangler, "kald": kald, "fejl": fejl[:20],
                         "kilde": "Elaftaler, tariffer og afgifter: Strømligning (stromligning.dk), CC BY-NC 4.0. Spotpriser: Energinet (energidataservice.dk), CC BY 4.0"})
     print(f"Færdig: {hentet} måneder hentet med {kald} kald, {len(fejl)} fejl.")
-    return 0
+    return slut()
 
 
 if __name__ == "__main__":

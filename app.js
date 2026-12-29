@@ -1,13 +1,13 @@
 // Billigste elaftale: guiden i fem trin. Alt regnes i browseren.
-import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=19';
-import { samlMaalepunkter, samlFakturaer, maalerNoegle } from './filer.js?v=19';
-import { tegnHus, bobleHtml } from './figurer.js?v=19';
-import * as stat from './statistik.js?v=19';
-import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=19';
+import { sammenlign, beregnProdukt, beregnSalg, syntetiskForbrug, fraLokal, lokal, maanedNoegle, omregnTilAar, tilNutidspriser, tilfoejEkstra } from './calc.js?v=20';
+import { samlMaalepunkter, samlFakturaer, maalerNoegle } from './filer.js?v=20';
+import { tegnHus, bobleHtml } from './figurer.js?v=20';
+import * as stat from './statistik.js?v=20';
+import { laesMaaledata, csvTilRaekker, laesFaktura, pdfSiderTilTekst, tal, omraadeFraPostnr } from './parse.js?v=20';
 
 const PDFJS = new URL('./vendor/pdfjs/pdf.min.mjs', import.meta.url).href; // pdf.js 4.10.38, Apache 2.0
 const PDFJS_WORKER = new URL('./vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
-const XLSX_URL = new URL('./vendor/xlsx/xlsx.full.min.js', import.meta.url).href; // SheetJS 0.18.5, Apache 2.0
+const XLSX_URL = new URL('./vendor/xlsx/xlsx.full.min.js?v=0.20.3', import.meta.url).href; // SheetJS 0.20.3, Apache 2.0
 const STROMLIGNING = 'https://stromligning.dk/api';
 
 const $ = s => document.querySelector(s);
@@ -166,12 +166,14 @@ function aabnFejl() {
 // Fjern det, der ligner mail, telefon- eller kontonumre, før beskeden sendes
 const rens = t => t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[fjernet]').replace(/\d[\d .-]{6,}\d/g, '[fjernet]').trim();
 
-function sendFejl() {
+async function sendFejl() {
   const svar = $('#fejlSvar');
   const tekst = rens($('#fejlTekst').value).slice(0, 400), selskab = rens($('#fejlSelskab').value).slice(0, 80);
   if (!tekst && !selskab) { svar.textContent = 'Skriv lidt om, hvad der er galt, før du sender.'; return; }
-  if (!stat.aktiv()) { svar.textContent = 'Beskeden kunne ikke sendes. Måske blokerer din browser statistik. Fortæl det i stedet til Lars.'; return; }
-  stat.haendelse('fejl-meldt', { emne: $('#fejlEmne').value, selskab, tekst, trin: S.trin });
+  svar.textContent = 'Sender ...';
+  if (!await stat.haendelse('fejl-meldt', { emne: $('#fejlEmne').value, selskab, tekst, trin: S.trin })) {
+    svar.textContent = 'Beskeden kunne ikke sendes. Måske blokerer din browser statistik. Fortæl det i stedet til Lars.'; return;
+  }
   $('#fejlTekst').value = ''; $('#fejlSelskab').value = '';
   svar.textContent = 'Tak. Beskeden er sendt.';
 }
@@ -292,8 +294,13 @@ function fyldNet() {
 
 function netselskab() { return S.netselskaber.find(s => s.id === $('#net').value); }
 
+// Hentes elaftalerne ikke i tre døgn, siger siden det tydeligt i stedet for at regne videre i stilhed.
+const FOR_GAMLE = 3 * 864e5;
 function visStatus() {
-  const m = S.meta;
+  const m = S.meta, tid = Date.parse(m?.opdateret), gamle = !(Date.now() - tid < FOR_GAMLE);
+  $('#gamleData').hidden = !gamle;
+  if (gamle) $('#gamleData').textContent = (tid ? `Elaftalerne er ikke blevet opdateret siden ${new Date(tid).toLocaleDateString('da-DK', { dateStyle: 'long' })}. ` : 'Jeg ved ikke, hvornår elaftalerne sidst blev opdateret. ') +
+    'Priserne kan have ændret sig, så tjek dem hos elselskabet, før du skifter.';
   const antal = firmaer().reduce((n, f) => n + (f.products || []).length, 0);
   $('#status').textContent = m
     ? `Elaftalerne er opdateret ${new Date(m.opdateret).toLocaleString('da-DK', { dateStyle: 'long', timeStyle: 'short' })}` +
@@ -464,7 +471,7 @@ let pdfjs;
 async function laesPdf(data) {
   pdfjs = pdfjs || await import(PDFJS);
   pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
-  const doc = await pdfjs.getDocument({ data }).promise;
+  const doc = await pdfjs.getDocument({ data, isEvalSupported: false }).promise;
   const sider = [];
   for (let i = 1; i <= doc.numPages; i++) sider.push((await (await doc.getPage(i)).getTextContent()).items);
   const tekst = pdfSiderTilTekst(sider);

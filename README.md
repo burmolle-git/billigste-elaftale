@@ -23,9 +23,15 @@ Introtilbud, aftaler med binding, fastpris og selskaber, Strømligning fraråder
 
 ## Statistik
 
-`statistik.js` sender anonym statistik til Umami Cloud (EU): trin, tid pr. trin, klik og fejl. Ingen filer, tal eller beløb. Uden samtykke gemmes intet i browseren; med samtykke gemmes et tilfældigt ID, så genbesøg kan ses. `UMAMI_ID` står i `statistik.js`; står den tom, er statistikken slået fra. Der tælles kun på burmolle-git.github.io, ikke ved lokale test. Kun ejeren af Umami-kontoen kan se oversigten.
+`statistik.js` sender selv anonym statistik til Umami Cloud (EU) uden at køre Umamis program: trin, tid pr. trin, klik og fejl. Ingen filer, tal eller beløb. Uden samtykke gemmes intet i browseren; med samtykke gemmes et tilfældigt ID, så genbesøg kan ses. `UMAMI_ID` står i `statistik.js`; står den tom, er statistikken slået fra. Der tælles kun på burmolle-git.github.io, ikke ved lokale test. Kun ejeren af Umami-kontoen kan se oversigten.
+
+## Sikkerhed
+
+Siden kører kun sin egen kode. Reglen står som Content-Security-Policy øverst i `index.html` og `metode.html`: Den må kun hente data fra siden selv og Strømligning og kun sende statistik til Umami. Skal siden tale med en ny adresse, skal den skrives på listen. `vendor/xlsx` er SheetJS 0.20.3 fra cdn.sheetjs.com (ældre udgaver har kendte sårbarheder, og npm har kun 0.18.5).
 
 ## Data
+
+Står elaftaler eller spotpriser stille i over 40 timer, ender den natlige kørsel rødt, men de data, der er hentet, gemmes stadig. Efter tre døgn viser siden selv en advarsel ved resultatet.
 
 Spotpriserne kommer fra Energinets Energi Data Service (datasættet DayAheadPrices, CC BY 4.0) og hentes én gang i døgnet til `data/spot/<DK1|DK2>/<ÅÅÅÅ-MM>.json`. Mangler en fil, bruger siden Strømlignings spotpris.
 
@@ -56,7 +62,7 @@ En gratis API-nøgle fra Strømligning kan lægges som hemmelighed med navnet `S
 | `calc.js` | beregningen (bruges også af testene) |
 | `parse.js` | læsning af elregninger og Eloverblik-filer, postnummer til prisområde |
 | `scripts/hent_data.py` | den natlige hentning |
-| `test/calc.test.mjs` | test: `node test/calc.test.mjs` |
+| `test/calc.test.mjs`, `test/hent.test.py` | test: `npm test`. Køres også af GitHub ved hver ændring |
 | `test/e2e/` | gennemklik af hele siden i en browser med opdigtede filer |
 
 Elregninger og forbrugsfiler må aldrig lægges i repoet. `.gitignore` udelukker pdf, xlsx, xls og csv.

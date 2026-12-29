@@ -26,6 +26,7 @@ jobs:
         env:
           STROMLIGNING_API_KEY: ${{ secrets.STROMLIGNING_API_KEY }}
       - name: Gem ændringer
+        if: ${{ !cancelled() }}   # også når noget står stille, og kørslen derfor ender rødt
         run: |
           git config user.name "elpris-robot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

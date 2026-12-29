@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test/calc.test.mjs"
+    "test": "node test/calc.test.mjs && python3 test/hent.test.py"
   }
 }
